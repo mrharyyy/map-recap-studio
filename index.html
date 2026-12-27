@@ -1,725 +1,838 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>2026 Map Recap Studio</title>
-<style>
-  :root {
-    --bg: #07090f;
-    --surface: #111522;
-    --surface-2: #191f31;
-    --border: rgba(255, 255, 255, 0.09);
-    --text: #f4f6fb;
-    --muted: #9aa4bf;
-    --accent: #4f8cff;
-    --accent-2: #8b5cf6;
-    --success: #22c55e;
-    --danger: #ef4444;
-    --radius: 16px;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-  html, body {
-    width: 100%;
-    min-height: 100%;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-    overflow-x: hidden;
-  }
-
-  .app {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 16px;
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-
-  @media (max-width: 900px) {
-    .app {
-      grid-template-columns: 1fr;
-      padding: 12px;
-      gap: 14px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 Map Recap Studio</title>
+  <style>
+    :root {
+      --bg: #060913;
+      --surface: #0e1525;
+      --surface-2: #162035;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --pink: #f472b6;
+      --green: #34d399;
+      --red: #f43f5e;
+      --radius: 16px;
     }
-    .stage-wrap { order: -1; }
-  }
 
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-  }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
 
-  .brand-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
-  .logo-dot {
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 16px;
-    box-shadow: 0 8px 20px rgba(79,140,255,0.35);
-  }
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(6, 9, 19, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
 
-  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
-  .brand p { font-size: 12px; color: var(--muted); }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-  .pill-badge {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(79,140,255,0.14);
-    color: #93c5fd;
-    border: 1px solid rgba(79,140,255,0.28);
-    white-space: nowrap;
-  }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
 
-  .upload-box {
-    border: 1.5px dashed rgba(79,140,255,0.45);
-    background: rgba(79,140,255,0.06);
-    border-radius: var(--radius);
-    padding: 16px 14px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+    }
 
-  .upload-box:hover, .upload-box.drag {
-    border-color: var(--accent);
-    background: rgba(79,140,255,0.12);
-    transform: translateY(-1px);
-  }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
 
-  .upload-box input { display: none; }
-  .upload-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-  .upload-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0;
+    }
 
-  .file-status {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
-    background: rgba(34,197,94,0.1);
-    border: 1px solid rgba(34,197,94,0.3);
-    border-radius: 12px;
-    font-size: 12px;
-  }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      white-space: nowrap;
+    }
 
-  .file-status.show { display: flex; }
-  .file-status-name { font-weight: 600; color: #86efac; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status-pill.ready {
+      background: rgba(52, 211, 153, 0.12);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.28);
+    }
 
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
+    /* Main Workspace */
+    .workspace {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
 
-  .stat-card {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px 8px;
-    text-align: center;
-  }
+    @media (min-width: 920px) {
+      .workspace {
+        grid-template-columns: 390px 1fr;
+        gap: 24px;
+        padding: 20px 24px 36px;
+      }
+      .stage-col {
+        position: sticky;
+        top: 68px;
+      }
+    }
 
-  .stat-val { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
-  .stat-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+    /* Video Stage Column */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
 
-  .section {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
+    .stage-wrap {
+      position: relative;
+      width: min(100%, 360px);
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #040812;
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-hi);
+    }
 
-  .sec-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+    @media (min-width: 920px) {
+      .stage-wrap {
+        width: 100%;
+        max-width: 390px;
+      }
+    }
 
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
+    #recapCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #040812;
+    }
 
-  .chip {
-    flex: 1;
-    min-width: 50px;
-    padding: 8px 8px;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.16s ease;
-  }
+    .rec-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.94);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.45);
+    }
 
-  .chip:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
-  .chip.active {
-    background: linear-gradient(135deg, rgba(79,140,255,0.28), rgba(139,92,246,0.28));
-    color: #fff;
-    border-color: rgba(129,140,248,0.65);
-    box-shadow: 0 4px 14px rgba(79,140,255,0.2);
-  }
+    .rec-badge.active {
+      display: inline-flex;
+    }
 
-  .custom-dist-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 2px;
-  }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      animation: recPulse 1s infinite ease-in-out;
+    }
 
-  .custom-dist-row input[type="range"] {
-    flex: 1;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.8); }
+    }
 
-  .custom-dist-val {
-    font-size: 12px;
-    font-weight: 700;
-    color: #93c5fd;
-    min-width: 52px;
-    text-align: right;
-  }
+    /* Player Controls */
+    .player-card {
+      width: min(100%, 390px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-  .btn-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+    .scrubber-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      gap: 8px;
+      margin-bottom: 4px;
+    }
 
-  .btn-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
+    .scrubber-meta span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-  .btn {
-    border: none;
-    border-radius: 14px;
-    padding: 12px 14px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease;
-    color: #fff;
-  }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
 
-  .btn:active { transform: scale(0.98); }
-  .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
 
-  .btn-primary {
-    background: linear-gradient(135deg, #4f8cff, #7c3aed);
-    box-shadow: 0 10px 24px rgba(79,140,255,0.3);
-  }
+    button, .btn-label {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      border: none;
+      outline: none;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+    }
 
-  .btn-record {
-    background: linear-gradient(135deg, #ef4444, #db2777);
-    box-shadow: 0 10px 24px rgba(239,68,68,0.28);
-  }
+    button:active, .btn-label:active {
+      transform: scale(0.97);
+    }
 
-  .btn-secondary {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-  }
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 8px;
+    }
 
-  .btn-sm {
-    padding: 7px 10px;
-    font-size: 11px;
-    border-radius: 10px;
-  }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      min-height: 42px;
+      text-decoration: none;
+    }
 
-  .stage-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
 
-  .phone-frame {
-    position: relative;
-    width: 100%;
-    max-width: 410px;
-    aspect-ratio: 9 / 16;
-    border-radius: 28px;
-    overflow: hidden;
-    background: #060911;
-    border: 1px solid rgba(255,255,255,0.12);
-    box-shadow: 0 28px 70px rgba(0,0,0,0.65);
-  }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #040812;
+      font-weight: 700;
+      border: none;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.32);
+    }
 
-  #mapCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: #060911;
-  }
+    .btn-record {
+      width: 100%;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1, #ec4899);
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.32);
+    }
 
-  .empty-overlay {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at center, rgba(7,10,18,0.45), rgba(7,10,18,0.82));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 28px;
-    text-align: center;
-    gap: 12px;
-    z-index: 4;
-    transition: opacity 0.25s ease;
-  }
+    .btn-record.recording {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+    }
 
-  .empty-overlay.hidden { opacity: 0; pointer-events: none; }
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+    }
 
-  .empty-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 20px;
-    background: rgba(79,140,255,0.16);
-    border: 1px solid rgba(79,140,255,0.38);
-    display: grid;
-    place-items: center;
-    font-size: 26px;
-  }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+      min-height: 32px;
+    }
 
-  .empty-overlay h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-  .empty-overlay p { font-size: 13px; color: #cbd5e1; max-width: 280px; line-height: 1.5; }
+    .btn-accent {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
 
-  .rec-hud {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    right: 14px;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    border-radius: 999px;
-    background: rgba(10,12,20,0.78);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.14);
-    font-size: 12px;
-    font-weight: 700;
-    z-index: 6;
-  }
+    /* Recording Progress Bar */
+    .rec-bar {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      font-size: 11px;
+      color: #fda4af;
+    }
 
-  .rec-hud.show { display: flex; }
+    .rec-bar.active {
+      display: flex;
+    }
 
-  .rec-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #ef4444;
-    display: inline-block;
-    margin-right: 6px;
-    animation: pulse 1s infinite;
-  }
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.85); }
-  }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #f43f5e;
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
 
-  .stage-progress {
-    width: 100%;
-    max-width: 410px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 10px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+    /* Controls Column */
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
 
-  .prog-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--muted);
-    font-weight: 600;
-  }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
 
-  .prog-bar {
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.08);
-    overflow: hidden;
-  }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
 
-  .prog-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #4f8cff, #a855f7, #ec4899);
-    border-radius: 999px;
-    transition: width 0.08s linear;
-  }
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0;
+    }
 
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(4,6,12,0.78);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 50;
-  }
+    .pill-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
 
-  .modal-backdrop.show { display: flex; }
+    .pill-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
 
-  .modal {
-    width: 100%;
-    max-width: 500px;
-    max-height: 86vh;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 28px 80px rgba(0,0,0,0.7);
-  }
+    .pill-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
 
-  .modal-head {
-    padding: 16px 18px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+    .pill-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      min-height: 36px;
+    }
 
-  .modal-head h3 { font-size: 16px; font-weight: 700; }
+    .pill-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
 
-  .close-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    cursor: pointer;
-    font-size: 16px;
-  }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
 
-  .modal-body {
-    padding: 14px 18px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
+    .field:last-child {
+      margin-bottom: 0;
+    }
 
-  .trip-item {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-  }
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-  .trip-item input[type="checkbox"] {
-    width: 17px;
-    height: 17px;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
+    .num-input {
+      width: 72px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
 
-  .trip-title { font-size: 13px; font-weight: 700; }
-  .trip-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    /* Upload Row */
+    .upload-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
 
-  .trip-del {
-    background: rgba(239,68,68,0.14);
-    border: 1px solid rgba(239,68,68,0.3);
-    color: #fca5a5;
-    border-radius: 8px;
-    padding: 5px 8px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-  }
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 42px;
+      text-align: center;
+    }
 
-  .video-preview {
-    width: 100%;
-    max-height: 46vh;
-    border-radius: 16px;
-    background: #000;
-    object-fit: contain;
-  }
+    .upload-status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #6ee7b7;
+      display: none;
+    }
 
-  .video-meta-pill {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 12px;
-    color: var(--muted);
-  }
+    .upload-status.visible {
+      display: block;
+    }
 
-  .toast {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: rgba(17,21,34,0.95);
-    border: 1px solid rgba(255,255,255,0.14);
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.25s ease;
-    z-index: 80;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-  }
+    /* Collapsible Trips Drawer */
+    .trips-drawer-body {
+      display: none;
+      margin-top: 10px;
+    }
 
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-</style>
+    .trips-drawer-body.open {
+      display: block;
+    }
+
+    .trips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .trip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .trip-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .trip-row.excluded {
+      opacity: 0.42;
+    }
+
+    .trip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .trip-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .trip-route {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trip-km {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
+    .edit-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+
+    /* Video Ready Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(3, 6, 14, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(100%, 420px);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-preview-box {
+      width: 100%;
+      max-height: 44vh;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+
+    .video-preview-box video {
+      max-height: 44vh;
+      width: auto;
+      max-width: 100%;
+      display: block;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .helper-note {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin: 2px 0 0;
+      line-height: 1.45;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      width: min(92vw, 360px);
+    }
+
+    .toast {
+      background: rgba(14, 21, 37, 0.96);
+      color: #f8fafc;
+      border: 1px solid var(--border-hi);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast.success { border-left-color: var(--green); }
+    .toast.error { border-left-color: var(--red); }
+  </style>
 </head>
 <body>
 
-<div class="app">
-  <!-- LEFT PANEL -->
-  <aside class="panel">
-    <div class="brand">
-      <div class="brand-left">
-        <div class="logo-dot">M</div>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
         <div>
-          <h1>Map Recap Studio</h1>
-          <p>Clean 9:16 • 60 FPS • Smart Zoom</p>
+          <h1 class="brand-title">2026 Map Recap Studio</h1>
+          <p class="brand-sub">Clean 9:16 • 60 FPS Satellite Reel</p>
         </div>
       </div>
-      <span class="pill-badge">60 FPS</span>
+      <span class="status-pill ready" id="tilePill">Satellite Ready</span>
     </div>
+  </header>
 
-    <label class="upload-box" id="dropZone">
-      <input type="file" id="jsonInput" accept=".json,application/json" />
-      <div class="upload-title">Upload Timeline.json</div>
-      <div class="upload-sub">Google Maps Timeline ya custom 2026 JSON select karein</div>
-    </label>
+  <!-- Main Workspace -->
+  <main class="workspace">
 
-    <div class="file-status" id="fileStatus">
-      <span class="file-status-name" id="fileName">No file</span>
-      <button class="btn btn-secondary btn-sm" id="clearFileBtn" type="button">Clear</button>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-val" id="statTrips">0</div>
-        <div class="stat-lbl">Trips</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val" id="statKm">0 km</div>
-        <div class="stat-lbl">Distance</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val" id="statPlaces">0</div>
-        <div class="stat-lbl">Places</div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="sec-label"><span>Year Filter</span></div>
-      <div class="chip-row" id="yearChips">
-        <button class="chip active" data-year="2026" type="button">2026</button>
-        <button class="chip" data-year="2025" type="button">2025</button>
-        <button class="chip" data-year="ALL" type="button">All Years</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="sec-label"><span>Min Distance</span><span id="minDistLabel">0 km</span></div>
-      <div class="chip-row" id="distChips">
-        <button class="chip active" data-dist="0" type="button">All</button>
-        <button class="chip" data-dist="20" type="button">20+ km</button>
-        <button class="chip" data-dist="50" type="button">50+ km</button>
-        <button class="chip" data-dist="80" type="button">80+ km</button>
-      </div>
-      <div class="custom-dist-row">
-        <input type="range" id="distSlider" min="0" max="200" step="5" value="0" />
-        <span class="custom-dist-val" id="distSliderVal">0 km</span>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="sec-label"><span>Playback & Recording Speed</span><span id="speedEstLabel">~0s</span></div>
-      <div class="chip-row" id="speedChips">
-        <button class="chip" data-speed="0.75" type="button">0.75x</button>
-        <button class="chip" data-speed="1" type="button">1x</button>
-        <button class="chip active" data-speed="1.5" type="button">1.5x</button>
-        <button class="chip" data-speed="2" type="button">2x</button>
-        <button class="chip" data-speed="3" type="button">3x</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="sec-label"><span>Export Quality & Map Style</span></div>
-      <div class="chip-row" id="resChips">
-        <button class="chip active" data-res="720" type="button">720p 60fps</button>
-        <button class="chip" data-res="1080" type="button">1080p 60fps</button>
-      </div>
-      <div class="chip-row" id="styleChips">
-        <button class="chip active" data-style="satellite" type="button">Satellite</button>
-        <button class="chip" data-style="dark" type="button">Dark Map</button>
-      </div>
-    </div>
-
-    <div class="btn-stack">
-      <div class="btn-row">
-        <button class="btn btn-primary" id="playBtn" type="button" disabled>Play Recap</button>
-        <button class="btn btn-secondary" id="replayBtn" type="button" disabled>Replay</button>
-      </div>
-      <button class="btn btn-record" id="recordBtn" type="button" disabled>Record 60 FPS Video (1.5x)</button>
-      <button class="btn btn-secondary" id="manageTripsBtn" type="button" disabled>Manage Trips (0)</button>
-    </div>
-  </aside>
-
-  <!-- RIGHT STAGE -->
-  <main class="stage-wrap">
-    <div class="phone-frame">
-      <canvas id="mapCanvas" width="720" height="1280"></canvas>
-
-      <div class="rec-hud" id="recHud">
-        <span id="recHudLeft"><span class="rec-dot"></span>REC 60 FPS • 1.5x</span>
-        <span id="recHudRight">00:00</span>
-      </div>
-
-      <div class="empty-overlay" id="emptyOverlay">
-        <div class="empty-icon">🗺️</div>
-        <h2>Apna Timeline JSON Upload Karein</h2>
-        <p>Koi trip preloaded nahi hai. Apni <b>Timeline.json</b> upload karein aur crisp 60 FPS map recap video banayein.</p>
-        <button class="btn btn-primary" id="stageUploadBtn" type="button">Select JSON File</button>
-      </div>
-    </div>
-
-    <div class="stage-progress">
-      <div class="prog-meta">
-        <span id="statusText">Waiting for Timeline.json...</span>
-        <span id="progressPct">0%</span>
-      </div>
-      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
-    </div>
-  </main>
-</div>
-
-<!-- Manage Trips Modal -->
-<div class="modal-backdrop" id="tripsModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3 id="tripsModalTitle">Trips</h3>
-      <button class="close-btn" id="closeTripsModal" type="button">×</button>
-    </div>
-    <div class="modal-body" id="tripsList"></div>
-  </div>
-</div>
-
-<!-- Video Ready Modal -->
-<div class="modal-backdrop" id="videoModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3>Video Ready (60 FPS)</h3>
-      <button class="close-btn" id="closeVideoModal" type="button">×</button>
-    </div>
-    <div class="modal-body">
-      <video id="recordedVideo" class="video-preview" controls playsinline autoplay loop muted></video>
-      <div class="video-meta-pill" id="videoMeta"></div>
-      <div class="btn-stack">
-        <button class="btn btn-primary" id="downloadVideoBtn" type="button">Download Video</button>
-        <div class="btn-row">
-          <button class="btn btn-secondary" id="shareVideoBtn" type="button">Share / Save</button>
-          <button class="btn btn-secondary" id="openVideoBtn" type="button">Open Video</button>
+    <!-- Video Stage Column -->
+    <section class="stage-col">
+      <div class="stage-wrap">
+        <canvas id="recapCanvas" width="720" height="1280"></canvas>
+        <div class="rec-badge" id="recBadge">
+          <span class="rec-dot"></span>
+          <span id="recTimer">REC 60fps 00:00</span>
         </div>
       </div>
-    </div>
-  </div>
-</div>
 
-<div class="toast" id="toast"></div>
+      <div class="player-card">
+        <div>
+          <div class="scrubber-meta">
+            <span id="statusText">Ready • 34 Trips (4,730 km)</span>
+            <span id="progressText">0%</span>
+          </div>
+          <input type="range" id="scrubber" min="0" max="1000" value="0" />
+        </div>
 
-<script>
-(() => {
-  'use strict';
+        <div class="btn-row-2">
+          <button type="button" id="playBtn" class="btn btn-primary">
+            <svg id="playIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <span id="playBtnText">Play Recap</span>
+          </button>
+          <button type="button" id="replayBtn" class="btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            Replay
+          </button>
+        </div>
 
-  // =========================================================
-  // 1. INDIA & NEPAL CITY DATABASE (120+ places)
-  // =========================================================
-  const CITIES = [
-    // Bihar & Eastern UP
-    { name: 'Gopalganj', lat: 26.4671, lng: 84.4401, country: 'IN' },
-    { name: 'Kateya', lat: 26.5290, lng: 84.0860, country: 'IN' },
-    { name: 'Siwan', lat: 26.2243, lng: 84.3600, country: 'IN' },
-    { name: 'Chhapra', lat: 25.7811, lng: 84.7544, country: 'IN' },
-    { name: 'Bettiah', lat: 26.8028, lng: 84.5020, country: 'IN' },
-    { name: 'Motihari', lat: 26.6470, lng: 84.9166, country: 'IN' },
-    { name: 'Muzaffarpur', lat: 26.1197, lng: 85.3910, country: 'IN' },
-    { name: 'Hajipur', lat: 25.6858, lng: 85.2146, country: 'IN' },
-    { name: 'Patna', lat: 25.5941, lng: 85.1376, country: 'IN' },
-    { name: 'Gaya', lat: 24.7914, lng: 85.0002, country: 'IN' },
-    { name: 'Bhagalpur', lat: 25.2425, lng: 86.9842, country: 'IN' },
-    { name: 'Khagaria', lat: 25.5025, lng: 86.4730, country: 'IN' },
-    { name: 'Munger', lat: 25.3708, lng: 86.4734, country: 'IN' },
-    { name: 'Darbhanga', lat: 26.1542, lng: 85.8918, country: 'IN' },
-    { name: 'Begusarai', lat: 25.4182, lng: 86.1272, country: 'IN' },
-    { name: 'Buxar', lat: 25.5647, lng: 83.9777, country: 'IN' },
-    { name: 'Ara', lat: 25.5560, lng: 84.6603, country: 'IN' },
-    { name: 'Sasaram', lat: 24.9490, lng: 84.0314, country: 'IN' },
-    { name: 'Raxaul', lat: 26.9800, lng: 84.8510, country: 'IN' },
+        <button type="button" id="recordBtn" class="btn btn-record">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+          <span id="recordBtnText">Record 60fps Video</span>
+        </button>
 
-    // Uttar Pradesh
-    { name: 'Gorakhpur', lat: 26.7606, lng: 83.3732, country: 'IN' },
-    { name: 'Deoria', lat: 26.5024, lng: 83.7791, country: 'IN' },
-    { name: 'Kushinagar', lat: 26.7399, lng: 83.8870, country: 'IN' },
-    { name: 'Padrauna', lat: 26.9025, lng: 83.9805, country: 'IN' },
-    { name: 'Sonauli Border', lat: 27.4650, lng: 83.4578, country: 'IN' },
-    { name: 'Maharajganj', lat: 27.1446, lng: 83.5620, country: 'IN' },
-    { name: 'Basti', lat: 26.8140, lng: 82.7630, country: 'IN' },
-    { name: 'Khalilabad', lat: 26.7745, lng: 83.0715, country: 'IN' },
-    { name: 'Mau', lat: 25.9417, lng: 8
+        <div class="rec-bar" id="recBar">
+          <div style="display:flex;justify-content:space-between;">
+            <span id="recStageLabel">Recording 60 FPS video...</span>
+            <span id="recPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="recFill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Column -->
+    <section class="controls-col">
+
+      <!-- Playback, Quality & Map Layer -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Video &amp; Playback</h2>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Speed</span>
+          </div>
+          <div class="pill-row-4" id="speedGroup">
+            <button type="button" class="pill-btn" data-speed="1">1x</button>
+            <button type="button" class="pill-btn active" data-speed="1.5">1.5x</button>
+            <button type="button" class="pill-btn" data-speed="2">2x</button>
+            <button type="button" class="pill-btn" data-speed="3">3x</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Recording Quality (60 FPS)</span>
+          </div>
+          <div class="pill-row-2" id="qualityGroup">
+            <button type="button" class="pill-btn active" data-quality="720">720p 60fps (Fast)</button>
+            <button type="button" class="pill-btn" data-quality="1080">1080p 60fps (Full HD)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Map Style</span>
+          </div>
+          <div class="pill-row-2" id="layerGroup">
+            <button type="button" class="pill-btn active" data-layer="satellite">Satellite HD</button>
+            <button type="button" class="pill-btn" data-layer="terrain">Dark Clean Terrain</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Distance Filter -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Distance Filter (km)</h2>
+          <input type="number" id="minDistInput"
