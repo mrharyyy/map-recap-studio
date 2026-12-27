@@ -7,476 +7,281 @@
 <style>
   :root {
     --bg: #07090f;
-    --surface: #111522;
-    --surface-2: #191f31;
-    --border: rgba(255, 255, 255, 0.09);
-    --text: #f4f6fb;
-    --muted: #9aa4bf;
-    --accent: #4f8cff;
-    --accent-2: #8b5cf6;
-    --success: #22c55e;
-    --danger: #ef4444;
-    --radius: 16px;
+    --s1: #111522;
+    --s2: #191f31;
+    --bd: rgba(255, 255, 255, 0.1);
+    --tx: #f4f6fb;
+    --mu: #9aa4bf;
+    --ac: #4f8cff;
+    --ac2: #8b5cf6;
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
   html, body {
     width: 100%;
     min-height: 100%;
     background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    color: var(--tx);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow-x: hidden;
   }
-
+  .err-banner {
+    display: none;
+    background: #7f1d1d;
+    color: #fecaca;
+    padding: 10px 14px;
+    font-size: 12px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .err-banner.show { display: block; }
   .app {
-    max-width: 1180px;
+    max-width: 1160px;
     margin: 0 auto;
-    padding: 16px;
+    padding: 14px;
     display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 18px;
+    grid-template-columns: 370px 1fr;
+    gap: 16px;
     align-items: start;
   }
-
   @media (max-width: 900px) {
-    .app {
-      grid-template-columns: 1fr;
-      padding: 12px;
-      gap: 14px;
-    }
+    .app { grid-template-columns: 1fr; padding: 10px; gap: 12px; }
     .stage-wrap { order: -1; }
   }
-
   .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 18px;
+    background: var(--s1);
+    border: 1px solid var(--bd);
+    border-radius: 20px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    gap: 12px;
   }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .brand-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .logo-dot {
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand-l { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--ac), var(--ac2));
     display: grid;
     place-items: center;
     font-weight: 800;
-    font-size: 16px;
-    box-shadow: 0 8px 20px rgba(79,140,255,0.35);
   }
-
-  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
-  .brand p { font-size: 12px; color: var(--muted); }
-
-  .pill-badge {
+  .brand h1 { font-size: 16px; font-weight: 700; }
+  .brand p { font-size: 11px; color: var(--mu); }
+  .badge {
     font-size: 11px;
     font-weight: 700;
-    padding: 5px 10px;
+    padding: 4px 9px;
     border-radius: 999px;
-    background: rgba(79,140,255,0.14);
+    background: rgba(79, 140, 255, 0.15);
     color: #93c5fd;
-    border: 1px solid rgba(79,140,255,0.28);
-    white-space: nowrap;
+    border: 1px solid rgba(79, 140, 255, 0.3);
   }
-
   .upload-box {
-    border: 1.5px dashed rgba(79,140,255,0.45);
-    background: rgba(79,140,255,0.06);
-    border-radius: var(--radius);
-    padding: 16px 14px;
+    border: 1.5px dashed rgba(79, 140, 255, 0.45);
+    background: rgba(79, 140, 255, 0.06);
+    border-radius: 14px;
+    padding: 14px 12px;
     text-align: center;
     cursor: pointer;
-    transition: all 0.2s ease;
+    display: block;
   }
-
-  .upload-box:hover, .upload-box.drag {
-    border-color: var(--accent);
-    background: rgba(79,140,255,0.12);
-    transform: translateY(-1px);
+  .upload-box.drag, .upload-box:hover {
+    border-color: var(--ac);
+    background: rgba(79, 140, 255, 0.12);
   }
-
   .upload-box input { display: none; }
-  .upload-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-  .upload-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
-
+  .upload-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .upload-sub { font-size: 11px; color: var(--mu); }
   .file-status {
     display: none;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 10px 12px;
-    background: rgba(34,197,94,0.1);
-    border: 1px solid rgba(34,197,94,0.3);
-    border-radius: 12px;
+    padding: 8px 10px;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 11px;
     font-size: 12px;
   }
-
   .file-status.show { display: flex; }
-  .file-status-name { font-weight: 600; color: #86efac; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-
-  .stat-card {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px 8px;
-    text-align: center;
-  }
-
-  .stat-val { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
-  .stat-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
-
-  .section {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .sec-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
+  .file-name { color: #86efac; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: var(--s2); border: 1px solid var(--bd); border-radius: 12px; padding: 9px 6px; text-align: center; }
+  .stat-v { font-size: 15px; font-weight: 800; }
+  .stat-l { font-size: 10px; color: var(--mu); text-transform: uppercase; margin-top: 2px; }
+  .sec { display: flex; flex-direction: column; gap: 6px; }
+  .sec-l { font-size: 11px; font-weight: 700; color: var(--mu); text-transform: uppercase; display: flex; justify-content: space-between; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {
     flex: 1;
-    min-width: 50px;
-    padding: 8px 8px;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--muted);
+    min-width: 48px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--bd);
+    background: var(--s2);
+    color: var(--mu);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     text-align: center;
-    transition: all 0.16s ease;
   }
-
-  .chip:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
   .chip.active {
-    background: linear-gradient(135deg, rgba(79,140,255,0.28), rgba(139,92,246,0.28));
+    background: linear-gradient(135deg, rgba(79, 140, 255, 0.3), rgba(139, 92, 246, 0.3));
     color: #fff;
-    border-color: rgba(129,140,248,0.65);
-    box-shadow: 0 4px 14px rgba(79,140,255,0.2);
+    border-color: rgba(129, 140, 248, 0.7);
   }
-
-  .custom-dist-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 2px;
-  }
-
-  .custom-dist-row input[type="range"] {
-    flex: 1;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-
-  .custom-dist-val {
-    font-size: 12px;
-    font-weight: 700;
-    color: #93c5fd;
-    min-width: 52px;
-    text-align: right;
-  }
-
-  .btn-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .btn-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
+  .slider-row { display: flex; align-items: center; gap: 8px; }
+  .slider-row input { flex: 1; accent-color: var(--ac); }
+  .slider-val { font-size: 12px; font-weight: 700; color: #93c5fd; min-width: 48px; text-align: right; }
+  .btns { display: flex; flex-direction: column; gap: 8px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .btn {
     border: none;
-    border-radius: 14px;
-    padding: 12px 14px;
+    border-radius: 13px;
+    padding: 11px 12px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
+    color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease;
-    color: #fff;
+    gap: 6px;
   }
-
-  .btn:active { transform: scale(0.98); }
-  .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #4f8cff, #7c3aed);
-    box-shadow: 0 10px 24px rgba(79,140,255,0.3);
-  }
-
-  .btn-record {
-    background: linear-gradient(135deg, #ef4444, #db2777);
-    box-shadow: 0 10px 24px rgba(239,68,68,0.28);
-  }
-
-  .btn-secondary {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-  }
-
-  .btn-sm {
-    padding: 7px 10px;
-    font-size: 11px;
-    border-radius: 10px;
-  }
-
-  .stage-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .phone-frame {
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-pri { background: linear-gradient(135deg, #4f8cff, #7c3aed); }
+  .btn-rec { background: linear-gradient(135deg, #ef4444, #db2777); }
+  .btn-sec { background: var(--s2); border: 1px solid var(--bd); color: var(--tx); }
+  .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+  .stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .phone {
     position: relative;
     width: 100%;
-    max-width: 410px;
+    max-width: 400px;
     aspect-ratio: 9 / 16;
-    border-radius: 28px;
+    border-radius: 26px;
     overflow: hidden;
-    background: #060911;
-    border: 1px solid rgba(255,255,255,0.12);
-    box-shadow: 0 28px 70px rgba(0,0,0,0.65);
+    background: #08121f;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   }
-
-  #mapCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: #060911;
-  }
-
-  .empty-overlay {
+  #mapCanvas { width: 100%; height: 100%; display: block; background: #08121f; }
+  .empty {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, rgba(7,10,18,0.45), rgba(7,10,18,0.82));
+    background: radial-gradient(circle, rgba(7, 10, 18, 0.4), rgba(7, 10, 18, 0.82));
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 28px;
+    padding: 24px;
     text-align: center;
-    gap: 12px;
+    gap: 10px;
     z-index: 4;
-    transition: opacity 0.25s ease;
   }
-
-  .empty-overlay.hidden { opacity: 0; pointer-events: none; }
-
-  .empty-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 20px;
-    background: rgba(79,140,255,0.16);
-    border: 1px solid rgba(79,140,255,0.38);
-    display: grid;
-    place-items: center;
-    font-size: 26px;
-  }
-
-  .empty-overlay h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-  .empty-overlay p { font-size: 13px; color: #cbd5e1; max-width: 280px; line-height: 1.5; }
-
+  .empty.hidden { display: none; }
+  .empty h2 { font-size: 18px; font-weight: 800; }
+  .empty p { font-size: 12px; color: #cbd5e1; max-width: 260px; line-height: 1.45; }
   .rec-hud {
     position: absolute;
-    top: 14px;
-    left: 14px;
-    right: 14px;
+    top: 12px;
+    left: 12px;
+    right: 12px;
     display: none;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
+    padding: 7px 12px;
     border-radius: 999px;
-    background: rgba(10,12,20,0.78);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(10, 12, 20, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     font-size: 12px;
     font-weight: 700;
     z-index: 6;
   }
-
   .rec-hud.show { display: flex; }
-
   .rec-dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: #ef4444;
     display: inline-block;
     margin-right: 6px;
-    animation: pulse 1s infinite;
+    animation: blink 1s infinite;
   }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.85); }
-  }
-
-  .stage-progress {
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .prog-box {
     width: 100%;
-    max-width: 410px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 10px 14px;
+    max-width: 400px;
+    background: var(--s1);
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
-
-  .prog-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  .prog-bar {
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.08);
-    overflow: hidden;
-  }
-
-  .prog-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #4f8cff, #a855f7, #ec4899);
-    border-radius: 999px;
-    transition: width 0.08s linear;
-  }
-
-  .modal-backdrop {
+  .prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--mu); font-weight: 600; }
+  .prog-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4f8cff, #a855f7, #ec4899); }
+  .modal-bg {
     position: fixed;
     inset: 0;
-    background: rgba(4,6,12,0.78);
-    backdrop-filter: blur(8px);
+    background: rgba(4, 6, 12, 0.8);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
     z-index: 50;
   }
-
-  .modal-backdrop.show { display: flex; }
-
+  .modal-bg.show { display: flex; }
   .modal {
     width: 100%;
-    max-width: 500px;
+    max-width: 480px;
     max-height: 86vh;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 22px;
+    background: var(--s1);
+    border: 1px solid var(--bd);
+    border-radius: 20px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 28px 80px rgba(0,0,0,0.7);
   }
-
-  .modal-head {
-    padding: 16px 18px;
-    border-bottom: 1px solid var(--border);
+  .modal-hd {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--bd);
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-
-  .modal-head h3 { font-size: 16px; font-weight: 700; }
-
+  .modal-hd h3 { font-size: 15px; font-weight: 700; }
   .close-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid var(--bd);
+    background: var(--s2);
+    color: var(--tx);
     cursor: pointer;
     font-size: 16px;
   }
-
-  .modal-body {
-    padding: 14px 18px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .trip-item {
+  .modal-bd { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .trip-row {
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: var(--s2);
+    border: 1px solid var(--bd);
   }
-
-  .trip-item input[type="checkbox"] {
-    width: 17px;
-    height: 17px;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-
-  .trip-title { font-size: 13px; font-weight: 700; }
-  .trip-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
+  .trip-row input { width: 16px; height: 16px; accent-color: var(--ac); }
+  .trip-t { font-size: 13px; font-weight: 700; }
+  .trip-m { font-size: 11px; color: var(--mu); margin-top: 2px; }
   .trip-del {
-    background: rgba(239,68,68,0.14);
-    border: 1px solid rgba(239,68,68,0.3);
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
     color: #fca5a5;
     border-radius: 8px;
     padding: 5px 8px;
@@ -484,60 +289,38 @@
     font-weight: 700;
     cursor: pointer;
   }
-
-  .video-preview {
-    width: 100%;
-    max-height: 46vh;
-    border-radius: 16px;
-    background: #000;
-    object-fit: contain;
-  }
-
-  .video-meta-pill {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
+  .vid-prev { width: 100%; max-height: 46vh; border-radius: 14px; background: #000; object-fit: contain; }
+  .vid-meta { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--mu); }
   .toast {
     position: fixed;
-    bottom: 18px;
+    bottom: 16px;
     left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: rgba(17,21,34,0.95);
-    border: 1px solid rgba(255,255,255,0.14);
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(17, 21, 34, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     color: #fff;
-    padding: 10px 16px;
+    padding: 9px 15px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
     opacity: 0;
     pointer-events: none;
-    transition: all 0.25s ease;
+    transition: all 0.2s;
     z-index: 80;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
   }
-
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
-
+<div class="err-banner" id="errBanner"></div>
 <div class="app">
-  <!-- LEFT PANEL -->
   <aside class="panel">
     <div class="brand">
-      <div class="brand-left">
-        <div class="logo-dot">M</div>
-        <div>
-          <h1>Map Recap Studio</h1>
-          <p>Clean 9:16 • 60 FPS • Smart Zoom</p>
-        </div>
+      <div class="brand-l">
+        <div class="logo">M</div>
+        <div><h1>Map Recap Studio</h1><p>Clean 9:16 &bull; 60 FPS &bull; Smart Zoom</p></div>
       </div>
-      <span class="pill-badge">60 FPS</span>
+      <span class="badge">60 FPS</span>
     </div>
 
     <label class="upload-box" id="dropZone">
@@ -547,51 +330,42 @@
     </label>
 
     <div class="file-status" id="fileStatus">
-      <span class="file-status-name" id="fileName">No file</span>
-      <button class="btn btn-secondary btn-sm" id="clearFileBtn" type="button">Clear</button>
+      <span class="file-name" id="fileName">No file</span>
+      <button class="btn btn-sec btn-sm" id="clearFileBtn" type="button">Clear</button>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-val" id="statTrips">0</div>
-        <div class="stat-lbl">Trips</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val" id="statKm">0 km</div>
-        <div class="stat-lbl">Distance</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val" id="statPlaces">0</div>
-        <div class="stat-lbl">Places</div>
-      </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-v" id="statTrips">0</div><div class="stat-l">Trips</div></div>
+      <div class="stat"><div class="stat-v" id="statKm">0 km</div><div class="stat-l">Distance</div></div>
+      <div class="stat"><div class="stat-v" id="statPlaces">0</div><div class="stat-l">Places</div></div>
     </div>
 
-    <div class="section">
-      <div class="sec-label"><span>Year Filter</span></div>
-      <div class="chip-row" id="yearChips">
+    <div class="sec">
+      <div class="sec-l"><span>Year Filter</span></div>
+      <div class="chips" id="yearChips">
         <button class="chip active" data-year="2026" type="button">2026</button>
         <button class="chip" data-year="2025" type="button">2025</button>
-        <button class="chip" data-year="ALL" type="button">All Years</button>
+        <button class="chip" data-year="ALL" type="button">All</button>
       </div>
     </div>
 
-    <div class="section">
-      <div class="sec-label"><span>Min Distance</span><span id="minDistLabel">0 km</span></div>
-      <div class="chip-row" id="distChips">
+    <div class="sec">
+      <div class="sec-l"><span>Min Distance</span><span id="minDistLabel">0 km</span></div>
+      <div class="chips" id="distChips">
         <button class="chip active" data-dist="0" type="button">All</button>
-        <button class="chip" data-dist="20" type="button">20+ km</button>
-        <button class="chip" data-dist="50" type="button">50+ km</button>
-        <button class="chip" data-dist="80" type="button">80+ km</button>
+        <button class="chip" data-dist="20" type="button">20+</button>
+        <button class="chip" data-dist="50" type="button">50+</button>
+        <button class="chip" data-dist="80" type="button">80+</button>
       </div>
-      <div class="custom-dist-row">
+      <div class="slider-row">
         <input type="range" id="distSlider" min="0" max="200" step="5" value="0" />
-        <span class="custom-dist-val" id="distSliderVal">0 km</span>
+        <span class="slider-val" id="distSliderVal">0 km</span>
       </div>
     </div>
 
-    <div class="section">
-      <div class="sec-label"><span>Playback & Recording Speed</span><span id="speedEstLabel">~0s</span></div>
-      <div class="chip-row" id="speedChips">
+    <div class="sec">
+      <div class="sec-l"><span>Speed (Play &amp; Record)</span><span id="speedEstLabel">~0s</span></div>
+      <div class="chips" id="speedChips">
         <button class="chip" data-speed="0.75" type="button">0.75x</button>
         <button class="chip" data-speed="1" type="button">1x</button>
         <button class="chip active" data-speed="1.5" type="button">1.5x</button>
@@ -600,82 +374,67 @@
       </div>
     </div>
 
-    <div class="section">
-      <div class="sec-label"><span>Export Quality & Map Style</span></div>
-      <div class="chip-row" id="resChips">
+    <div class="sec">
+      <div class="sec-l"><span>Quality &amp; Map Style</span></div>
+      <div class="chips" id="resChips">
         <button class="chip active" data-res="720" type="button">720p 60fps</button>
         <button class="chip" data-res="1080" type="button">1080p 60fps</button>
       </div>
-      <div class="chip-row" id="styleChips">
+      <div class="chips" id="styleChips">
         <button class="chip active" data-style="satellite" type="button">Satellite</button>
         <button class="chip" data-style="dark" type="button">Dark Map</button>
       </div>
     </div>
 
-    <div class="btn-stack">
+    <div class="btns">
       <div class="btn-row">
-        <button class="btn btn-primary" id="playBtn" type="button" disabled>Play Recap</button>
-        <button class="btn btn-secondary" id="replayBtn" type="button" disabled>Replay</button>
+        <button class="btn btn-pri" id="playBtn" type="button" disabled>Play Recap</button>
+        <button class="btn btn-sec" id="replayBtn" type="button" disabled>Replay</button>
       </div>
-      <button class="btn btn-record" id="recordBtn" type="button" disabled>Record 60 FPS Video (1.5x)</button>
-      <button class="btn btn-secondary" id="manageTripsBtn" type="button" disabled>Manage Trips (0)</button>
+      <button class="btn btn-rec" id="recordBtn" type="button" disabled>Record 60 FPS Video (1.5x)</button>
+      <button class="btn btn-sec" id="manageTripsBtn" type="button" disabled>Manage Trips (0)</button>
     </div>
   </aside>
 
-  <!-- RIGHT STAGE -->
   <main class="stage-wrap">
-    <div class="phone-frame">
+    <div class="phone">
       <canvas id="mapCanvas" width="720" height="1280"></canvas>
-
       <div class="rec-hud" id="recHud">
-        <span id="recHudLeft"><span class="rec-dot"></span>REC 60 FPS • 1.5x</span>
+        <span id="recHudLeft"><span class="rec-dot"></span>REC 60 FPS</span>
         <span id="recHudRight">00:00</span>
       </div>
-
-      <div class="empty-overlay" id="emptyOverlay">
-        <div class="empty-icon">🗺️</div>
-        <h2>Apna Timeline JSON Upload Karein</h2>
-        <p>Koi trip preloaded nahi hai. Apni <b>Timeline.json</b> upload karein aur crisp 60 FPS map recap video banayein.</p>
-        <button class="btn btn-primary" id="stageUploadBtn" type="button">Select JSON File</button>
+      <div class="empty" id="emptyOverlay">
+        <div style="font-size:34px">&#x1F5FA;&#xFE0F;</div>
+        <h2>Timeline JSON Upload Karein</h2>
+        <p>Koi trip preloaded nahi hai. Apni <b>Timeline.json</b> upload karein aur 60 FPS map recap banayein.</p>
+        <button class="btn btn-pri" id="stageUploadBtn" type="button">Select JSON File</button>
       </div>
     </div>
-
-    <div class="stage-progress">
-      <div class="prog-meta">
-        <span id="statusText">Waiting for Timeline.json...</span>
-        <span id="progressPct">0%</span>
-      </div>
+    <div class="prog-box">
+      <div class="prog-meta"><span id="statusText">Waiting for Timeline.json...</span><span id="progressPct">0%</span></div>
       <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
     </div>
   </main>
 </div>
 
-<!-- Manage Trips Modal -->
-<div class="modal-backdrop" id="tripsModal">
+<div class="modal-bg" id="tripsModal">
   <div class="modal">
-    <div class="modal-head">
-      <h3 id="tripsModalTitle">Trips</h3>
-      <button class="close-btn" id="closeTripsModal" type="button">×</button>
-    </div>
-    <div class="modal-body" id="tripsList"></div>
+    <div class="modal-hd"><h3 id="tripsModalTitle">Trips</h3><button class="close-btn" id="closeTripsModal" type="button">&times;</button></div>
+    <div class="modal-bd" id="tripsList"></div>
   </div>
 </div>
 
-<!-- Video Ready Modal -->
-<div class="modal-backdrop" id="videoModal">
+<div class="modal-bg" id="videoModal">
   <div class="modal">
-    <div class="modal-head">
-      <h3>Video Ready (60 FPS)</h3>
-      <button class="close-btn" id="closeVideoModal" type="button">×</button>
-    </div>
-    <div class="modal-body">
-      <video id="recordedVideo" class="video-preview" controls playsinline autoplay loop muted></video>
-      <div class="video-meta-pill" id="videoMeta"></div>
-      <div class="btn-stack">
-        <button class="btn btn-primary" id="downloadVideoBtn" type="button">Download Video</button>
+    <div class="modal-hd"><h3>Video Ready (60 FPS)</h3><button class="close-btn" id="closeVideoModal" type="button">&times;</button></div>
+    <div class="modal-bd">
+      <video id="recordedVideo" class="vid-prev" controls playsinline loop muted></video>
+      <div class="vid-meta" id="videoMeta"></div>
+      <div class="btns">
+        <button class="btn btn-pri" id="downloadVideoBtn" type="button">Download Video</button>
         <div class="btn-row">
-          <button class="btn btn-secondary" id="shareVideoBtn" type="button">Share / Save</button>
-          <button class="btn btn-secondary" id="openVideoBtn" type="button">Open Video</button>
+          <button class="btn btn-sec" id="shareVideoBtn" type="button">Share / Save</button>
+          <button class="btn btn-sec" id="openVideoBtn" type="button">Open Video</button>
         </div>
       </div>
     </div>
@@ -685,622 +444,314 @@
 <div class="toast" id="toast"></div>
 
 <script>
-(() => {
+window.onerror = function(msg, src, line) {
+  var b = document.getElementById('errBanner');
+  if (b) { b.textContent = 'Script Error (L' + line + '): ' + msg; b.classList.add('show'); }
+};
+
+(function() {
   'use strict';
 
-  // =========================================================
-  // 1. INDIA & NEPAL CITY DATABASE (120+ places)
-  // =========================================================
-  const CITIES = [
-    // Bihar & Eastern UP
-    { name: 'Gopalganj', lat: 26.4671, lng: 84.4401, country: 'IN' },
-    { name: 'Kateya', lat: 26.5290, lng: 84.0860, country: 'IN' },
-    { name: 'Siwan', lat: 26.2243, lng: 84.3600, country: 'IN' },
-    { name: 'Chhapra', lat: 25.7811, lng: 84.7544, country: 'IN' },
-    { name: 'Bettiah', lat: 26.8028, lng: 84.5020, country: 'IN' },
-    { name: 'Motihari', lat: 26.6470, lng: 84.9166, country: 'IN' },
-    { name: 'Muzaffarpur', lat: 26.1197, lng: 85.3910, country: 'IN' },
-    { name: 'Hajipur', lat: 25.6858, lng: 85.2146, country: 'IN' },
-    { name: 'Patna', lat: 25.5941, lng: 85.1376, country: 'IN' },
-    { name: 'Gaya', lat: 24.7914, lng: 85.0002, country: 'IN' },
-    { name: 'Bhagalpur', lat: 25.2425, lng: 86.9842, country: 'IN' },
-    { name: 'Khagaria', lat: 25.5025, lng: 86.4730, country: 'IN' },
-    { name: 'Munger', lat: 25.3708, lng: 86.4734, country: 'IN' },
-    { name: 'Darbhanga', lat: 26.1542, lng: 85.8918, country: 'IN' },
-    { name: 'Begusarai', lat: 25.4182, lng: 86.1272, country: 'IN' },
-    { name: 'Buxar', lat: 25.5647, lng: 83.9777, country: 'IN' },
-    { name: 'Ara', lat: 25.5560, lng: 84.6603, country: 'IN' },
-    { name: 'Sasaram', lat: 24.9490, lng: 84.0314, country: 'IN' },
-    { name: 'Raxaul', lat: 26.9800, lng: 84.8510, country: 'IN' },
+  var CITIES = [
+    ['Gopalganj',26.4671,84.4401,'IN'],['Kateya',26.5290,84.0860,'IN'],['Siwan',26.2243,84.3600,'IN'],
+    ['Chhapra',25.7811,84.7544,'IN'],['Bettiah',26.8028,84.5020,'IN'],['Motihari',26.6470,84.9166,'IN'],
+    ['Muzaffarpur',26.1197,85.3910,'IN'],['Hajipur',25.6858,85.2146,'IN'],['Patna',25.5941,85.1376,'IN'],
+    ['Gaya',24.7914,85.0002,'IN'],['Bhagalpur',25.2425,86.9842,'IN'],['Khagaria',25.5025,86.4730,'IN'],
+    ['Munger',25.3708,86.4734,'IN'],['Darbhanga',26.1542,85.8918,'IN'],['Begusarai',25.4182,86.1272,'IN'],
+    ['Buxar',25.5647,83.9777,'IN'],['Ara',25.5560,84.6603,'IN'],['Sasaram',24.9490,84.0314,'IN'],
+    ['Raxaul',26.9800,84.8510,'IN'],['Gorakhpur',26.7606,83.3732,'IN'],['Deoria',26.5024,83.7791,'IN'],
+    ['Kushinagar',26.7399,83.8870,'IN'],['Padrauna',26.9025,83.9805,'IN'],['Sonauli Border',27.4650,83.4578,'IN'],
+    ['Maharajganj',27.1446,83.5620,'IN'],['Basti',26.8140,82.7630,'IN'],['Khalilabad',26.7745,83.0715,'IN'],
+    ['Mau',25.9417,83.5611,'IN'],['Ballia',25.7581,84.1487,'IN'],['Azamgarh',26.0739,83.1859,'IN'],
+    ['Ghazipur',25.5878,83.5783,'IN'],['Varanasi',25.3176,82.9739,'IN'],['Jaunpur',25.7464,82.6837,'IN'],
+    ['Mirzapur',25.1337,82.5644,'IN'],['Prayagraj',25.4358,81.8463,'IN'],['Ayodhya',26.7922,82.1998,'IN'],
+    ['Gonda',27.1340,81.9619,'IN'],['Bahraich',27.5705,81.5977,'IN'],['Sultanpur',26.2648,82.0727,'IN'],
+    ['Barabanki',26.9240,81.1842,'IN'],['Lucknow',26.8467,80.9462,'IN'],['Kanpur',26.4499,80.3319,'IN'],
+    ['Unnao',26.5393,80.4878,'IN'],['Sitapur',27.5619,80.6827,'IN'],['Bareilly',28.3670,79.4304,'IN'],
+    ['Moradabad',28.8386,78.7733,'IN'],['Aligarh',27.8974,78.0880,'IN'],['Agra',27.1767,78.0081,'IN'],
+    ['Mathura',27.4924,77.6737,'IN'],['Vrindavan',27.5650,77.6593,'IN'],['Jhansi',25.4484,78.5685,'IN'],
+    ['Meerut',28.9845,77.7064,'IN'],['Hapur',28.7306,77.7759,'IN'],['Bulandshahr',28.4070,77.8498,'IN'],
+    ['Greater Noida',28.4744,77.5040,'IN'],['Noida',28.5355,77.3910,'IN'],['Ghaziabad',28.6692,77.4538,'IN'],
+    ['Delhi',28.6139,77.2090,'IN'],['Gurgaon',28.4595,77.0266,'IN'],['Faridabad',28.4089,77.3178,'IN'],
+    ['Sonipat',28.9931,77.0151,'IN'],['Panipat',29.3909,76.9635,'IN'],['Butwal',27.7006,83.4483,'NP'],
+    ['Tansen',27.8673,83.5467,'NP'],['Lumbini',27.4840,83.2760,'NP'],['Bhairahawa',27.5065,83.4500,'NP'],
+    ['Pokhara',28.2096,83.9856,'NP'],['Kathmandu',27.7172,85.3240,'NP'],['Lalitpur',27.6644,85.3188,'NP'],
+    ['Bhaktapur',27.6710,85.4298,'NP'],['Chitwan',27.5291,84.3542,'NP'],['Bharatpur',27.6833,84.4333,'NP'],
+    ['Birgunj',27.0104,84.8770,'NP'],['Janakpur',26.7271,85.9407,'NP'],['Nepalgunj',28.0500,81.6167,'NP'],
+    ['Biratnagar',26.4525,87.2718,'NP'],['Hetauda',27.4284,85.0322,'NP'],['Dharan',26.8128,87.2835,'NP'],
+    ['Ghorahi',28.0480,82.4870,'NP'],['Tulsipur',28.1310,82.2973,'NP'],['Mustang',28.9985,83.8473,'NP'],
+    ['Dehradun',30.3165,78.0322,'IN'],['Haridwar',29.9457,78.1642,'IN'],['Rishikesh',30.0869,78.2676,'IN'],
+    ['Nainital',29.3919,79.4542,'IN'],['Mussoorie',30.4598,78.0644,'IN'],['Shimla',31.1048,77.1734,'IN'],
+    ['Manali',32.2432,77.1892,'IN'],['Chandigarh',30.7333,76.7794,'IN'],['Amritsar',31.6340,74.8723,'IN'],
+    ['Jammu',32.7266,74.8570,'IN'],['Srinagar',34.0837,74.7973,'IN'],['Jaipur',26.9124,75.7873,'IN'],
+    ['Udaipur',24.5854,73.7125,'IN'],['Jodhpur',26.2389,73.0243,'IN'],['Bhopal',23.2599,77.4126,'IN'],
+    ['Indore',22.7196,75.8577,'IN'],['Gwalior',26.2183,78.1828,'IN'],['Ranchi',23.3441,85.3096,'IN'],
+    ['Deoghar',24.4852,86.6948,'IN'],['Madhupur',24.2656,86.6493,'IN'],['Dhanbad',23.7957,86.4304,'IN'],
+    ['Jamshedpur',22.8046,86.2029,'IN'],['Kolkata',22.5726,88.3639,'IN'],['Siliguri',26.7271,88.3953,'IN'],
+    ['Darjeeling',27.0410,88.2663,'IN'],['Guwahati',26.1445,91.7362,'IN'],['Mumbai',19.0760,72.8777,'IN'],
+    ['Pune',18.5204,73.8567,'IN'],['Ahmedabad',23.0225,72.5714,'IN'],['Surat',21.1702,72.8311,'IN'],
+    ['Goa',15.2993,74.1240,'IN'],['Bengaluru',12.9716,77.5946,'IN'],['Hyderabad',17.3850,78.4867,'IN'],
+    ['Chennai',13.0827,80.2707,'IN'],['Kochi',9.9312,76.2673,'IN'],['Bhubaneswar',20.2961,85.8245,'IN'],
+    ['Puri',19.8135,85.8312,'IN']
+  ].map(function(c){ return { name: c[0], lat: c[1], lng: c[2], country: c[3] }; });
 
-    // Uttar Pradesh
-    { name: 'Gorakhpur', lat: 26.7606, lng: 83.3732, country: 'IN' },
-    { name: 'Deoria', lat: 26.5024, lng: 83.7791, country: 'IN' },
-    { name: 'Kushinagar', lat: 26.7399, lng: 83.8870, country: 'IN' },
-    { name: 'Padrauna', lat: 26.9025, lng: 83.9805, country: 'IN' },
-    { name: 'Sonauli Border', lat: 27.4650, lng: 83.4578, country: 'IN' },
-    { name: 'Maharajganj', lat: 27.1446, lng: 83.5620, country: 'IN' },
-    { name: 'Basti', lat: 26.8140, lng: 82.7630, country: 'IN' },
-    { name: 'Khalilabad', lat: 26.7745, lng: 83.0715, country: 'IN' },
-    { name: 'Mau', lat: 25.9417, lng: 83.5611, country: 'IN' },
-    { name: 'Ballia', lat: 25.7581, lng: 84.1487, country: 'IN' },
-    { name: 'Azamgarh', lat: 26.0739, lng: 83.1859, country: 'IN' },
-    { name: 'Ghazipur', lat: 25.5878, lng: 83.5783, country: 'IN' },
-    { name: 'Varanasi', lat: 25.3176, lng: 82.9739, country: 'IN' },
-    { name: 'Jaunpur', lat: 25.7464, lng: 82.6837, country: 'IN' },
-    { name: 'Mirzapur', lat: 25.1337, lng: 82.5644, country: 'IN' },
-    { name: 'Prayagraj', lat: 25.4358, lng: 81.8463, country: 'IN' },
-    { name: 'Ayodhya', lat: 26.7922, lng: 82.1998, country: 'IN' },
-    { name: 'Gonda', lat: 27.1340, lng: 81.9619, country: 'IN' },
-    { name: 'Bahraich', lat: 27.5705, lng: 81.5977, country: 'IN' },
-    { name: 'Sultanpur', lat: 26.2648, lng: 82.0727, country: 'IN' },
-    { name: 'Barabanki', lat: 26.9240, lng: 81.1842, country: 'IN' },
-    { name: 'Lucknow', lat: 26.8467, lng: 80.9462, country: 'IN' },
-    { name: 'Kanpur', lat: 26.4499, lng: 80.3319, country: 'IN' },
-    { name: 'Unnao', lat: 26.5393, lng: 80.4878, country: 'IN' },
-    { name: 'Sitapur', lat: 27.5619, lng: 80.6827, country: 'IN' },
-    { name: 'Bareilly', lat: 28.3670, lng: 79.4304, country: 'IN' },
-    { name: 'Moradabad', lat: 28.8386, lng: 78.7733, country: 'IN' },
-    { name: 'Aligarh', lat: 27.8974, lng: 78.0880, country: 'IN' },
-    { name: 'Agra', lat: 27.1767, lng: 78.0081, country: 'IN' },
-    { name: 'Mathura', lat: 27.4924, lng: 77.6737, country: 'IN' },
-    { name: 'Vrindavan', lat: 27.5650, lng: 77.6593, country: 'IN' },
-    { name: 'Jhansi', lat: 25.4484, lng: 78.5685, country: 'IN' },
-    { name: 'Meerut', lat: 28.9845, lng: 77.7064, country: 'IN' },
-    { name: 'Hapur', lat: 28.7306, lng: 77.7759, country: 'IN' },
-    { name: 'Bulandshahr', lat: 28.4070, lng: 77.8498, country: 'IN' },
-
-    // Delhi NCR
-    { name: 'Greater Noida', lat: 28.4744, lng: 77.5040, country: 'IN' },
-    { name: 'Noida', lat: 28.5355, lng: 77.3910, country: 'IN' },
-    { name: 'Ghaziabad', lat: 28.6692, lng: 77.4538, country: 'IN' },
-    { name: 'Delhi', lat: 28.6139, lng: 77.2090, country: 'IN' },
-    { name: 'Gurgaon', lat: 28.4595, lng: 77.0266, country: 'IN' },
-    { name: 'Faridabad', lat: 28.4089, lng: 77.3178, country: 'IN' },
-    { name: 'Sonipat', lat: 28.9931, lng: 77.0151, country: 'IN' },
-    { name: 'Panipat', lat: 29.3909, lng: 76.9635, country: 'IN' },
-
-    // Nepal
-    { name: 'Butwal', lat: 27.7006, lng: 83.4483, country: 'NP' },
-    { name: 'Tansen', lat: 27.8673, lng: 83.5467, country: 'NP' },
-    { name: 'Lumbini', lat: 27.4840, lng: 83.2760, country: 'NP' },
-    { name: 'Bhairahawa', lat: 27.5065, lng: 83.4500, country: 'NP' },
-    { name: 'Pokhara', lat: 28.2096, lng: 83.9856, country: 'NP' },
-    { name: 'Kathmandu', lat: 27.7172, lng: 85.3240, country: 'NP' },
-    { name: 'Lalitpur', lat: 27.6644, lng: 85.3188, country: 'NP' },
-    { name: 'Bhaktapur', lat: 27.6710, lng: 85.4298, country: 'NP' },
-    { name: 'Chitwan', lat: 27.5291, lng: 84.3542, country: 'NP' },
-    { name: 'Bharatpur', lat: 27.6833, lng: 84.4333, country: 'NP' },
-    { name: 'Birgunj', lat: 27.0104, lng: 84.8770, country: 'NP' },
-    { name: 'Janakpur', lat: 26.7271, lng: 85.9407, country: 'NP' },
-    { name: 'Nepalgunj', lat: 28.0500, lng: 81.6167, country: 'NP' },
-    { name: 'Biratnagar', lat: 26.4525, lng: 87.2718, country: 'NP' },
-    { name: 'Hetauda', lat: 27.4284, lng: 85.0322, country: 'NP' },
-    { name: 'Dharan', lat: 26.8128, lng: 87.2835, country: 'NP' },
-    { name: 'Ghorahi', lat: 28.0480, lng: 82.4870, country: 'NP' },
-    { name: 'Tulsipur', lat: 28.1310, lng: 82.2973, country: 'NP' },
-    { name: 'Mustang', lat: 28.9985, lng: 83.8473, country: 'NP' },
-
-    // Major India Cities
-    { name: 'Dehradun', lat: 30.3165, lng: 78.0322, country: 'IN' },
-    { name: 'Haridwar', lat: 29.9457, lng: 78.1642, country: 'IN' },
-    { name: 'Rishikesh', lat: 30.0869, lng: 78.2676, country: 'IN' },
-    { name: 'Nainital', lat: 29.3919, lng: 79.4542, country: 'IN' },
-    { name: 'Mussoorie', lat: 30.4598, lng: 78.0644, country: 'IN' },
-    { name: 'Shimla', lat: 31.1048, lng: 77.1734, country: 'IN' },
-    { name: 'Manali', lat: 32.2432, lng: 77.1892, country: 'IN' },
-    { name: 'Chandigarh', lat: 30.7333, lng: 76.7794, country: 'IN' },
-    { name: 'Amritsar', lat: 31.6340, lng: 74.8723, country: 'IN' },
-    { name: 'Jammu', lat: 32.7266, lng: 74.8570, country: 'IN' },
-    { name: 'Srinagar', lat: 34.0837, lng: 74.7973, country: 'IN' },
-    { name: 'Jaipur', lat: 26.9124, lng: 75.7873, country: 'IN' },
-    { name: 'Udaipur', lat: 24.5854, lng: 73.7125, country: 'IN' },
-    { name: 'Jodhpur', lat: 26.2389, lng: 73.0243, country: 'IN' },
-    { name: 'Bhopal', lat: 23.2599, lng: 77.4126, country: 'IN' },
-    { name: 'Indore', lat: 22.7196, lng: 75.8577, country: 'IN' },
-    { name: 'Gwalior', lat: 26.2183, lng: 78.1828, country: 'IN' },
-    { name: 'Ranchi', lat: 23.3441, lng: 85.3096, country: 'IN' },
-    { name: 'Deoghar', lat: 24.4852, lng: 86.6948, country: 'IN' },
-    { name: 'Madhupur', lat: 24.2656, lng: 86.6493, country: 'IN' },
-    { name: 'Dhanbad', lat: 23.7957, lng: 86.4304, country: 'IN' },
-    { name: 'Jamshedpur', lat: 22.8046, lng: 86.2029, country: 'IN' },
-    { name: 'Kolkata', lat: 22.5726, lng: 88.3639, country: 'IN' },
-    { name: 'Siliguri', lat: 26.7271, lng: 88.3953, country: 'IN' },
-    { name: 'Darjeeling', lat: 27.0410, lng: 88.2663, country: 'IN' },
-    { name: 'Guwahati', lat: 26.1445, lng: 91.7362, country: 'IN' },
-    { name: 'Mumbai', lat: 19.0760, lng: 72.8777, country: 'IN' },
-    { name: 'Pune', lat: 18.5204, lng: 73.8567, country: 'IN' },
-    { name: 'Ahmedabad', lat: 23.0225, lng: 72.5714, country: 'IN' },
-    { name: 'Surat', lat: 21.1702, lng: 72.8311, country: 'IN' },
-    { name: 'Goa', lat: 15.2993, lng: 74.1240, country: 'IN' },
-    { name: 'Bengaluru', lat: 12.9716, lng: 77.5946, country: 'IN' },
-    { name: 'Hyderabad', lat: 17.3850, lng: 78.4867, country: 'IN' },
-    { name: 'Chennai', lat: 13.0827, lng: 80.2707, country: 'IN' },
-    { name: 'Kochi', lat: 9.9312, lng: 76.2673, country: 'IN' },
-    { name: 'Bhubaneswar', lat: 20.2961, lng: 85.8245, country: 'IN' },
-    { name: 'Puri', lat: 19.8135, lng: 85.8312, country: 'IN' }
-  ];
-
-  const NEPAL_NAMES = new Set([
-    'butwal','tansen','lumbini','bhairahawa','siddharthanagar','pokhara',
-    'kathmandu','lalitpur','bhaktapur','chitwan','bharatpur','birgunj',
-    'janakpur','nepalgunj','biratnagar','hetauda','dharan','ghorahi',
-    'tulsipur','mustang','palpa','kapilvastu','nepal'
-  ]);
-
-  const ROUTE_COLORS = [
-    '#38bdf8', '#f472b6', '#a78bfa', '#34d399', '#fbbf24',
-    '#fb7185', '#60a5fa', '#2dd4bf', '#f97316', '#c084fc'
-  ];
-
-  // =========================================================
-  // 2. GEO & MATH HELPERS
-  // =========================================================
-  const TILE_SIZE = 256;
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const easeInOutSine = t => -(Math.cos(Math.PI * t) - 1) / 2;
-  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
-  const easeOutBack = t => {
-    const c1 = 1.5, c3 = c1 + 1;
-    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  var NEPAL_NAMES = {
+    butwal:1, tansen:1, lumbini:1, bhairahawa:1, siddharthanagar:1, pokhara:1,
+    kathmandu:1, lalitpur:1, bhaktapur:1, chitwan:1, bharatpur:1, birgunj:1,
+    janakpur:1, nepalgunj:1, biratnagar:1, hetauda:1, dharan:1, ghorahi:1,
+    tulsipur:1, mustang:1, palpa:1, kapilvastu:1, nepal:1
   };
+  var COLORS = ['#38bdf8','#f472b6','#a78bfa','#34d399','#fbbf24','#fb7185','#60a5fa','#2dd4bf','#f97316','#c084fc'];
+  var TILE = 256;
 
-  function latLngToWorld(lat, lng) {
-    const siny = clamp(Math.sin(lat * Math.PI / 180), -0.9999, 0.9999);
-    const x = (lng + 180) / 360;
-    const y = 0.5 - Math.log((1 + siny) / (1 - siny)) / (4 * Math.PI);
-    return { x, y };
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t){ return a + (b - a) * t; }
+  function easeSine(t){ return -(Math.cos(Math.PI * t) - 1) / 2; }
+  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+  function easeOutBack(t){ var c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+  function fmtKm(km){ return Math.round(km).toLocaleString('en-US').replace(/,/g, ' '); }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function forEachEl(sel, fn){
+    var els = document.querySelectorAll(sel);
+    for (var i = 0; i < els.length; i++) fn(els[i], i);
   }
 
-  function haversineKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) ** 2 +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-      Math.sin(dLon / 2) ** 2;
+  function toWorld(lat, lng) {
+    var s = clamp(Math.sin(lat * Math.PI / 180), -0.9999, 0.9999);
+    return { x: (lng + 180) / 360, y: 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI) };
+  }
+
+  function havKm(a1, o1, a2, o2) {
+    var R = 6371, dA = (a2 - a1) * Math.PI / 180, dO = (o2 - o1) * Math.PI / 180;
+    var a = Math.sin(dA / 2) * Math.sin(dA / 2) +
+            Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) *
+            Math.sin(dO / 2) * Math.sin(dO / 2);
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  function parseLatLng(val) {
-    if (!val) return null;
-    if (typeof val === 'string') {
-      const cleaned = val.replace(/geo:/i, '').replace(/°/g, '').trim();
-      const parts = cleaned.split(',').map(s => parseFloat(s.trim()));
-      if (parts.length >= 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
-        return { lat: parts[0], lng: parts[1] };
-      }
-      return null;
+  function parseLL(v) {
+    if (!v) return null;
+    if (typeof v === 'string') {
+      var p = v.replace(/geo:/i, '').replace(/\u00b0/g, '').trim().split(',');
+      var la = parseFloat(p[0]), ln = parseFloat(p[1]);
+      return (isFinite(la) && isFinite(ln)) ? { lat: la, lng: ln } : null;
     }
-    if (typeof val === 'object') {
-      if (val.latLng) return parseLatLng(val.latLng);
-      if (Number.isFinite(val.lat) && Number.isFinite(val.lng)) return { lat: val.lat, lng: val.lng };
-      if (Number.isFinite(val.latitude) && Number.isFinite(val.longitude)) return { lat: val.latitude, lng: val.longitude };
-      if (Number.isFinite(val.latitudeE7) && Number.isFinite(val.longitudeE7)) {
-        return { lat: val.latitudeE7 / 1e7, lng: val.longitudeE7 / 1e7 };
-      }
+    if (typeof v === 'object') {
+      if (v.latLng) return parseLL(v.latLng);
+      if (isFinite(v.lat) && isFinite(v.lng)) return { lat: v.lat, lng: v.lng };
+      if (isFinite(v.latitude) && isFinite(v.longitude)) return { lat: v.latitude, lng: v.longitude };
+      if (isFinite(v.latitudeE7) && isFinite(v.longitudeE7)) return { lat: v.latitudeE7 / 1e7, lng: v.longitudeE7 / 1e7 };
     }
     return null;
   }
 
-  function resolvePlace(lat, lng, explicitName) {
-    const cleanName = explicitName ? String(explicitName).trim() : '';
-    if (cleanName) {
-      const lower = cleanName.toLowerCase();
-      if (NEPAL_NAMES.has(lower)) return { name: cleanName, country: 'NP' };
-      const match = CITIES.find(c => c.name.toLowerCase() === lower);
-      if (match) return { name: match.name, country: match.country };
-      const inNepal = lat > 27.47 && lat < 29.8 && lng > 80.1 && lng < 88.2 && !lower.includes('sonauli');
-      return { name: cleanName, country: inNepal ? 'NP' : 'IN' };
+  function resolvePlace(lat, lng, name) {
+    var clean = name ? String(name).trim() : '';
+    if (clean) {
+      var low = clean.toLowerCase();
+      if (NEPAL_NAMES[low]) return { name: clean, country: 'NP' };
+      for (var i = 0; i < CITIES.length; i++) {
+        if (CITIES[i].name.toLowerCase() === low) return { name: CITIES[i].name, country: CITIES[i].country };
+      }
+      var inNp = lat > 27.47 && lat < 29.8 && lng > 80.1 && lng < 88.2 && low.indexOf('sonauli') === -1;
+      return { name: clean, country: inNp ? 'NP' : 'IN' };
     }
-
-    let best = null, bestDist = Infinity;
-    for (const c of CITIES) {
-      const d = haversineKm(lat, lng, c.lat, c.lng);
-      if (d < bestDist) { bestDist = d; best = c; }
+    var best = null, bd = 1e9;
+    for (var j = 0; j < CITIES.length; j++) {
+      var d = havKm(lat, lng, CITIES[j].lat, CITIES[j].lng);
+      if (d < bd) { bd = d; best = CITIES[j]; }
     }
-    if (best && bestDist <= 38) return { name: best.name, country: best.country };
-    if (best && bestDist <= 95) return { name: 'Near ' + best.name, country: best.country };
-    const inNepal = lat > 27.47 && lat < 29.8 && lng > 80.1 && lng < 88.2;
-    return { name: `${lat.toFixed(2)}, ${lng.toFixed(2)}`, country: inNepal ? 'NP' : 'IN' };
+    if (best && bd <= 38) return { name: best.name, country: best.country };
+    if (best && bd <= 95) return { name: 'Near ' + best.name, country: best.country };
+    var np2 = lat > 27.47 && lat < 29.8 && lng > 80.1 && lng < 88.2;
+    return { name: lat.toFixed(2) + ', ' + lng.toFixed(2), country: np2 ? 'NP' : 'IN' };
   }
 
-  function formatKm(km) {
-    return Math.round(km).toLocaleString('en-US').replace(/,/g, ' ');
-  }
-
-  function buildCurvePoints(start, end, rawPts, idx) {
-    let pts = [];
+  function buildPts(start, end, rawPts, idx) {
+    var pts = [];
     if (rawPts && rawPts.length >= 2) {
-      pts = rawPts.map(p => ({ lat: p.lat, lng: p.lng }));
-      if (haversineKm(pts[0].lat, pts[0].lng, start.lat, start.lng) > 3) pts.unshift({ lat: start.lat, lng: start.lng });
-      const last = pts[pts.length - 1];
-      if (haversineKm(last.lat, last.lng, end.lat, end.lng) > 3) pts.push({ lat: end.lat, lng: end.lng });
+      for (var k = 0; k < rawPts.length; k++) pts.push({ lat: rawPts[k].lat, lng: rawPts[k].lng });
+      if (havKm(pts[0].lat, pts[0].lng, start.lat, start.lng) > 3) pts.unshift({ lat: start.lat, lng: start.lng });
+      var last = pts[pts.length - 1];
+      if (havKm(last.lat, last.lng, end.lat, end.lng) > 3) pts.push({ lat: end.lat, lng: end.lng });
     } else {
-      const steps = 28;
-      const dLat = end.lat - start.lat;
-      const dLng = end.lng - start.lng;
-      const sign = idx % 2 === 0 ? 1 : -1;
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const bend = Math.sin(t * Math.PI) * 0.08 * sign;
+      var sign = idx % 2 === 0 ? 1 : -1;
+      for (var i = 0; i <= 24; i++) {
+        var t = i / 24, bend = Math.sin(t * Math.PI) * 0.08 * sign;
         pts.push({
-          lat: start.lat + dLat * t + bend * dLng * 0.4,
-          lng: start.lng + dLng * t - bend * dLat * 0.4
+          lat: start.lat + (end.lat - start.lat) * t + bend * (end.lng - start.lng) * 0.4,
+          lng: start.lng + (end.lng - start.lng) * t - bend * (end.lat - start.lat) * 0.4
         });
       }
     }
-    const dense = [];
-    const totalSegs = pts.length - 1;
-    const targetPts = 72;
-    for (let i = 0; i <= targetPts; i++) {
-      const f = (i / targetPts) * totalSegs;
-      const s = Math.min(Math.floor(f), totalSegs - 1);
-      const localT = f - s;
-      const p0 = pts[s], p1 = pts[s + 1];
-      const lat = lerp(p0.lat, p1.lat, localT);
-      const lng = lerp(p0.lng, p1.lng, localT);
-      const w = latLngToWorld(lat, lng);
-      dense.push({ lat, lng, wx: w.x, wy: w.y });
+    var dense = [], segs = pts.length - 1;
+    for (var m = 0; m <= 64; m++) {
+      var f = (m / 64) * segs, s = Math.min(Math.floor(f), segs - 1), lt = f - s;
+      var la = lerp(pts[s].lat, pts[s + 1].lat, lt), ln = lerp(pts[s].lng, pts[s + 1].lng, lt);
+      var w = toWorld(la, ln);
+      dense.push({ lat: la, lng: ln, wx: w.x, wy: w.y });
     }
     return dense;
   }
 
   function samplePath(pts, u) {
-    const cu = clamp(u, 0, 1);
-    const idxF = cu * (pts.length - 1);
-    const idx0 = Math.floor(idxF);
-    const idx1 = Math.min(idx0 + 1, pts.length - 1);
-    const frac = idxF - idx0;
-    return {
-      wx: lerp(pts[idx0].wx, pts[idx1].wx, frac),
-      wy: lerp(pts[idx0].wy, pts[idx1].wy, frac)
-    };
+    var cu = clamp(u, 0, 1), f = cu * (pts.length - 1), i0 = Math.floor(f), i1 = Math.min(i0 + 1, pts.length - 1);
+    return { wx: lerp(pts[i0].wx, pts[i1].wx, f - i0), wy: lerp(pts[i0].wy, pts[i1].wy, f - i0) };
   }
 
-  // =========================================================
-  // 3. TIMELINE JSON PARSER (New + Legacy + Custom)
-  // =========================================================
-  function parseTimelineJson(data) {
-    const trips = [];
-
+  function parseTimeline(data) {
+    var trips = [];
     if (data && Array.isArray(data.semanticSegments)) {
-      const segs = data.semanticSegments;
-      const paths = [];
-      const visits = [];
-
-      for (const s of segs) {
-        if (Array.isArray(s.timelinePath) && s.timelinePath.length) {
-          const pts = s.timelinePath.map(pt => {
-            const ll = parseLatLng(pt.point);
-            return ll ? { ...ll, ts: Date.parse(pt.time || s.startTime) || 0 } : null;
-          }).filter(Boolean);
-          if (pts.length) {
-            paths.push({
-              startTs: Date.parse(s.startTime) || pts[0].ts,
-              endTs: Date.parse(s.endTime) || pts[pts.length - 1].ts,
-              pts
-            });
+      var segs = data.semanticSegments, paths = [], visits = [], acts = [];
+      for (var i = 0; i < segs.length; i++) {
+        var s = segs[i];
+        if (s.timelinePath && s.timelinePath.length) {
+          var pArr = [];
+          for (var j = 0; j < s.timelinePath.length; j++) {
+            var ll = parseLL(s.timelinePath[j].point);
+            if (ll) pArr.push({ lat: ll.lat, lng: ll.lng, ts: Date.parse(s.timelinePath[j].time || s.startTime) || 0 });
           }
+          if (pArr.length) paths.push({ s: Date.parse(s.startTime) || pArr[0].ts, e: Date.parse(s.endTime) || pArr[pArr.length - 1].ts, pts: pArr });
         }
         if (s.visit && s.visit.topCandidate) {
-          const ll = parseLatLng(s.visit.topCandidate.placeLocation);
-          if (ll) {
-            visits.push({
-              startTs: Date.parse(s.startTime) || 0,
-              endTs: Date.parse(s.endTime) || 0,
-              name: s.visit.topCandidate.placeName || '',
-              lat: ll.lat,
-              lng: ll.lng
-            });
-          }
+          var vll = parseLL(s.visit.topCandidate.placeLocation);
+          if (vll) visits.push({ s: Date.parse(s.startTime) || 0, e: Date.parse(s.endTime) || 0, name: s.visit.topCandidate.placeName || '', lat: vll.lat, lng: vll.lng });
         }
       }
-
-      const findVisitName = (ts, lat, lng, preferEnd) => {
-        for (const v of visits) {
-          const dt = preferEnd ? Math.abs(v.startTs - ts) : Math.abs(v.endTs - ts);
-          if (dt <= 30 * 60 * 1000 && v.name && haversineKm(lat, lng, v.lat, v.lng) < 15) {
-            return v.name;
-          }
+      var findV = function(ts, lat, lng, isEnd) {
+        for (var v = 0; v < visits.length; v++) {
+          var dt = isEnd ? Math.abs(visits[v].s - ts) : Math.abs(visits[v].e - ts);
+          if (dt <= 1800000 && visits[v].name && havKm(lat, lng, visits[v].lat, visits[v].lng) < 15) return visits[v].name;
         }
         return '';
       };
-
-      const rawActs = [];
-      for (const s of segs) {
-        if (!s.activity) continue;
-        const start = parseLatLng(s.activity.start);
-        const end = parseLatLng(s.activity.end);
-        if (!start || !end) continue;
-        const startTs = Date.parse(s.startTime) || 0;
-        const endTs = Date.parse(s.endTime) || startTs;
-        const year = s.startTime ? String(s.startTime).slice(0, 4) : '2026';
-        const distKm = Number.isFinite(s.activity.distanceMeters)
-          ? s.activity.distanceMeters / 1000
-          : haversineKm(start.lat, start.lng, end.lat, end.lng) * 1.22;
-
-        const startName = s.activity.start?.name || findVisitName(startTs, start.lat, start.lng, false);
-        const endName = s.activity.end?.name || findVisitName(endTs, end.lat, end.lng, true);
-
-        let collected = [];
-        for (const p of paths) {
-          if (p.endTs >= startTs - 120000 && p.startTs <= endTs + 120000) {
-            for (const pt of p.pts) {
-              if (pt.ts >= startTs - 120000 && pt.ts <= endTs + 120000) {
-                collected.push(pt);
-              }
+      for (var k = 0; k < segs.length; k++) {
+        var sg = segs[k];
+        if (!sg.activity) continue;
+        var st = parseLL(sg.activity.start), en = parseLL(sg.activity.end);
+        if (!st || !en) continue;
+        var sTs = Date.parse(sg.startTime) || 0, eTs = Date.parse(sg.endTime) || sTs;
+        var yr = sg.startTime ? String(sg.startTime).slice(0, 4) : '2026';
+        var dKm = isFinite(sg.activity.distanceMeters) ? sg.activity.distanceMeters / 1000 : havKm(st.lat, st.lng, en.lat, en.lng) * 1.22;
+        var sName = (sg.activity.start && sg.activity.start.name) ? sg.activity.start.name : findV(sTs, st.lat, st.lng, false);
+        var eName = (sg.activity.end && sg.activity.end.name) ? sg.activity.end.name : findV(eTs, en.lat, en.lng, true);
+        var col = [];
+        for (var p = 0; p < paths.length; p++) {
+          if (paths[p].e >= sTs - 120000 && paths[p].s <= eTs + 120000) {
+            for (var q = 0; q < paths[p].pts.length; q++) {
+              var pt = paths[p].pts[q];
+              if (pt.ts >= sTs - 120000 && pt.ts <= eTs + 120000) col.push(pt);
             }
           }
         }
-
-        rawActs.push({
-          start, end, startTs, endTs, year, distKm, startName, endName,
-          pts: collected,
-          hasExplicitNames: Boolean(s.activity.start?.name && s.activity.end?.name)
-        });
+        acts.push({ st: st, en: en, sTs: sTs, eTs: eTs, yr: yr, dKm: dKm, sName: sName, eName: eName, pts: col, named: Boolean(sg.activity.start && sg.activity.start.name && sg.activity.end && sg.activity.end.name) });
       }
-
-      rawActs.sort((a, b) => a.startTs - b.startTs);
-
-      const merged = [];
-      for (const act of rawActs) {
-        const prev = merged[merged.length - 1];
-        const canStitch = prev && !prev.hasExplicitNames && !act.hasExplicitNames &&
-          (act.startTs - prev.endTs) <= 35 * 60 * 1000 &&
-          (act.startTs - prev.endTs) >= -5 * 60 * 1000;
-
-        if (canStitch) {
-          prev.end = act.end;
-          prev.endTs = act.endTs;
-          prev.distKm += act.distKm;
-          prev.endName = act.endName || prev.endName;
-          prev.pts = prev.pts.concat(act.pts);
+      acts.sort(function(a, b){ return a.sTs - b.sTs; });
+      var merged = [];
+      for (var m = 0; m < acts.length; m++) {
+        var a = acts[m], prev = merged[merged.length - 1];
+        if (prev && !prev.named && !a.named && (a.sTs - prev.eTs) <= 2100000 && (a.sTs - prev.eTs) >= -300000) {
+          prev.en = a.en; prev.eTs = a.eTs; prev.dKm += a.dKm; prev.eName = a.eName || prev.eName; prev.pts = prev.pts.concat(a.pts);
         } else {
-          merged.push({ ...act });
+          merged.push({ st: a.st, en: a.en, sTs: a.sTs, eTs: a.eTs, yr: a.yr, dKm: a.dKm, sName: a.sName, eName: a.eName, pts: a.pts, named: a.named });
         }
       }
-
-      merged.forEach((m, idx) => {
-        const directKm = haversineKm(m.start.lat, m.start.lng, m.end.lat, m.end.lng);
-        const km = Math.max(m.distKm, directKm);
-        if (km < 1) return;
-        const fromInfo = resolvePlace(m.start.lat, m.start.lng, m.startName);
-        const toInfo = resolvePlace(m.end.lat, m.end.lng, m.endName);
-        if (fromInfo.name === toInfo.name && directKm < 5) return;
-
-        trips.push({
-          id: 't_' + idx + '_' + Math.random().toString(36).slice(2, 6),
-          enabled: true,
-          year: m.year,
-          fromName: fromInfo.name,
-          fromCountry: fromInfo.country,
-          fromLat: m.start.lat,
-          fromLng: m.start.lng,
-          toName: toInfo.name,
-          toCountry: toInfo.country,
-          toLat: m.end.lat,
-          toLng: m.end.lng,
-          km: Math.round(km),
-          color: ROUTE_COLORS[idx % ROUTE_COLORS.length],
-          points: buildCurvePoints(m.start, m.end, m.pts, idx)
-        });
-      });
+      for (var r = 0; r < merged.length; r++) {
+        var mm = merged[r], dir = havKm(mm.st.lat, mm.st.lng, mm.en.lat, mm.en.lng), km = Math.max(mm.dKm, dir);
+        if (km < 1) continue;
+        var fI = resolvePlace(mm.st.lat, mm.st.lng, mm.sName), tI = resolvePlace(mm.en.lat, mm.en.lng, mm.eName);
+        if (fI.name === tI.name && dir < 5) continue;
+        trips.push({ id: 't_' + r, enabled: true, year: mm.yr, fromName: fI.name, fromCountry: fI.country, toName: tI.name, toCountry: tI.country, km: Math.round(km), color: COLORS[r % COLORS.length], points: buildPts(mm.st, mm.en, mm.pts, r) });
+      }
     } else if (data && Array.isArray(data.timelineObjects)) {
-      data.timelineObjects.forEach((obj, idx) => {
-        const seg = obj.activitySegment;
-        if (!seg) return;
-        const start = parseLatLng(seg.startLocation);
-        const end = parseLatLng(seg.endLocation);
-        if (!start || !end) return;
-        const km = (seg.distance ? seg.distance / 1000 : haversineKm(start.lat, start.lng, end.lat, end.lng) * 1.22);
-        if (km < 1) return;
-        const year = seg.duration?.startTimestamp ? String(seg.duration.startTimestamp).slice(0, 4) : '2026';
-        const fromInfo = resolvePlace(start.lat, start.lng, '');
-        const toInfo = resolvePlace(end.lat, end.lng, '');
-        const rawPts = (seg.waypointPath?.waypoints || []).map(w => parseLatLng(w)).filter(Boolean);
-        trips.push({
-          id: 'l_' + idx,
-          enabled: true,
-          year,
-          fromName: fromInfo.name,
-          fromCountry: fromInfo.country,
-          fromLat: start.lat,
-          fromLng: start.lng,
-          toName: toInfo.name,
-          toCountry: toInfo.country,
-          toLat: end.lat,
-          toLng: end.lng,
-          km: Math.round(km),
-          color: ROUTE_COLORS[idx % ROUTE_COLORS.length],
-          points: buildCurvePoints(start, end, rawPts, idx)
-        });
-      });
+      for (var o = 0; o < data.timelineObjects.length; o++) {
+        var seg = data.timelineObjects[o].activitySegment;
+        if (!seg) continue;
+        var s2 = parseLL(seg.startLocation), e2 = parseLL(seg.endLocation);
+        if (!s2 || !e2) continue;
+        var km2 = seg.distance ? seg.distance / 1000 : havKm(s2.lat, s2.lng, e2.lat, e2.lng) * 1.22;
+        if (km2 < 1) continue;
+        var yr2 = (seg.duration && seg.duration.startTimestamp) ? String(seg.duration.startTimestamp).slice(0, 4) : '2026';
+        var f2 = resolvePlace(s2.lat, s2.lng, ''), t2 = resolvePlace(e2.lat, e2.lng, '');
+        trips.push({ id: 'l_' + o, enabled: true, year: yr2, fromName: f2.name, fromCountry: f2.country, toName: t2.name, toCountry: t2.country, km: Math.round(km2), color: COLORS[o % COLORS.length], points: buildPts(s2, e2, null, o) });
+      }
     } else if (Array.isArray(data)) {
-      data.forEach((item, idx) => {
-        const start = parseLatLng(item.start || { lat: item.fromLat, lng: item.fromLng });
-        const end = parseLatLng(item.end || { lat: item.toLat, lng: item.toLng });
-        if (!start || !end) return;
-        const fromInfo = resolvePlace(start.lat, start.lng, item.from || item.fromName);
-        const toInfo = resolvePlace(end.lat, end.lng, item.to || item.toName);
-        const km = Number(item.km) || Math.round(haversineKm(start.lat, start.lng, end.lat, end.lng) * 1.22);
-        trips.push({
-          id: 'c_' + idx,
-          enabled: true,
-          year: String(item.year || '2026'),
-          fromName: fromInfo.name,
-          fromCountry: fromInfo.country,
-          fromLat: start.lat,
-          fromLng: start.lng,
-          toName: toInfo.name,
-          toCountry: toInfo.country,
-          toLat: end.lat,
-          toLng: end.lng,
-          km,
-          color: ROUTE_COLORS[idx % ROUTE_COLORS.length],
-          points: buildCurvePoints(start, end, null, idx)
-        });
-      });
+      for (var c = 0; c < data.length; c++) {
+        var item = data[c];
+        var s3 = parseLL(item.start || { lat: item.fromLat, lng: item.fromLng });
+        var e3 = parseLL(item.end || { lat: item.toLat, lng: item.toLng });
+        if (!s3 || !e3) continue;
+        var f3 = resolvePlace(s3.lat, s3.lng, item.from || item.fromName);
+        var t3 = resolvePlace(e3.lat, e3.lng, item.to || item.toName);
+        var km3 = Number(item.km) || Math.round(havKm(s3.lat, s3.lng, e3.lat, e3.lng) * 1.22);
+        trips.push({ id: 'c_' + c, enabled: true, year: String(item.year || '2026'), fromName: f3.name, fromCountry: f3.country, toName: t3.name, toCountry: t3.country, km: km3, color: COLORS[c % COLORS.length], points: buildPts(s3, e3, null, c) });
+      }
     }
-
     return trips;
   }
 
-  // =========================================================
-  // 4. SATELLITE TILE ENGINE (CORS-SAFE + PYRAMID FALLBACK)
-  // =========================================================
-  const tileCache = new Map();
-  let mapStyle = 'satellite';
-
+  // Tile Engine
+  var tileCache = {};
+  var mapStyle = 'satellite';
   function tileUrl(z, x, y) {
-    const n = 1 << z;
-    const wx = ((x % n) + n) % n;
+    var n = 1 << z, wx = ((x % n) + n) % n;
     if (mapStyle === 'dark') {
-      const sub = ['a', 'b', 'c', 'd'][(wx + y) & 3];
-      return `https://${sub}.basemaps.cartocdn.com/dark_all/${z}/${wx}/${y}.png`;
+      return 'https://' + ['a','b','c','d'][(wx + y) & 3] + '.basemaps.cartocdn.com/dark_all/' + z + '/' + wx + '/' + y + '.png';
     }
-    return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wx}`;
+    return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + wx;
   }
-
   function getTile(z, x, y) {
-    const n = 1 << z;
+    var n = 1 << z;
     if (y < 0 || y >= n) return null;
-    const wx = ((x % n) + n) % n;
-    const key = `${mapStyle}:${z}:${wx}:${y}`;
-    const existing = tileCache.get(key);
-    if (existing) return existing;
-
-    const img = new Image();
+    var wx = ((x % n) + n) % n, key = mapStyle + ':' + z + ':' + wx + ':' + y;
+    if (tileCache[key]) return tileCache[key];
+    var img = new Image();
     img.crossOrigin = 'anonymous';
-    const entry = { img, loaded: false, failed: false, promise: null };
-    entry.promise = new Promise(resolve => {
-      img.onload = () => { entry.loaded = true; resolve(entry); };
-      img.onerror = () => { entry.failed = true; resolve(entry); };
+    var entry = { img: img, loaded: false, failed: false, promise: null };
+    entry.promise = new Promise(function(res){
+      img.onload = function(){ entry.loaded = true; res(entry); };
+      img.onerror = function(){ entry.failed = true; res(entry); };
     });
     img.src = tileUrl(z, wx, y);
-    tileCache.set(key, entry);
+    tileCache[key] = entry;
     return entry;
   }
 
-  function drawTileMap(ctx, W, H, camWx, camWy, camZoom) {
+  function drawMap(ctx, W, H, wx, wy, zoom) {
     ctx.fillStyle = mapStyle === 'dark' ? '#0b0e17' : '#08121f';
     ctx.fillRect(0, 0, W, H);
-
-    const zInt = clamp(Math.floor(camZoom), 3, 14);
-    const scale = Math.pow(2, camZoom - zInt);
-    const tilePx = TILE_SIZE * scale;
-    const n = 1 << zInt;
-
-    const centerTileX = camWx * n;
-    const centerTileY = camWy * n;
-
-    const halfW = (W / 2) / tilePx;
-    const halfH = (H / 2) / tilePx;
-
-    const minX = Math.floor(centerTileX - halfW) - 1;
-    const maxX = Math.ceil(centerTileX + halfW) + 1;
-    const minY = Math.max(0, Math.floor(centerTileY - halfH) - 1);
-    const maxY = Math.min(n - 1, Math.ceil(centerTileY + halfH) + 1);
-
+    var zInt = clamp(Math.floor(zoom), 3, 14), scale = Math.pow(2, zoom - zInt), tPx = TILE * scale, n = 1 << zInt;
+    var cx = wx * n, cy = wy * n, hw = (W / 2) / tPx, hh = (H / 2) / tPx;
+    var x0 = Math.floor(cx - hw) - 1, x1 = Math.ceil(cx + hw) + 1;
+    var y0 = Math.max(0, Math.floor(cy - hh) - 1), y1 = Math.min(n - 1, Math.ceil(cy + hh) + 1);
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-
-    for (let ty = minY; ty <= maxY; ty++) {
-      for (let tx = minX; tx <= maxX; tx++) {
-        const dx = W / 2 + (tx - centerTileX) * tilePx;
-        const dy = H / 2 + (ty - centerTileY) * tilePx;
-        const drawW = Math.ceil(tilePx) + 0.7;
-        const drawH = Math.ceil(tilePx) + 0.7;
-
-        const entry = getTile(zInt, tx, ty);
-        if (entry && entry.loaded) {
-          ctx.drawImage(entry.img, dx, dy, drawW, drawH);
+    for (var ty = y0; ty <= y1; ty++) {
+      for (var tx = x0; tx <= x1; tx++) {
+        var dx = W / 2 + (tx - cx) * tPx, dy = H / 2 + (ty - cy) * tPx, dw = Math.ceil(tPx) + 0.7, dh = Math.ceil(tPx) + 0.7;
+        var e = getTile(zInt, tx, ty);
+        if (e && e.loaded) {
+          ctx.drawImage(e.img, dx, dy, dw, dh);
         } else {
-          let drawnFallback = false;
-          for (let dz = 1; dz <= 5; dz++) {
-            const pz = zInt - dz;
-            if (pz < 2) break;
-            const factor = 1 << dz;
-            const ptx = Math.floor(tx / factor);
-            const pty = Math.floor(ty / factor);
-            const pEntry = getTile(pz, ptx, pty);
-            if (pEntry && pEntry.loaded) {
-              const subX = ((tx % factor) + factor) % factor;
-              const subY = ((ty % factor) + factor) % factor;
-              const srcSize = TILE_SIZE / factor;
-              ctx.drawImage(
-                pEntry.img,
-                subX * srcSize, subY * srcSize, srcSize, srcSize,
-                dx, dy, drawW, drawH
-              );
-              drawnFallback = true;
+          for (var dz = 1; dz <= 5; dz++) {
+            var pz = zInt - dz; if (pz < 2) break;
+            var fac = 1 << dz, pe = getTile(pz, Math.floor(tx / fac), Math.floor(ty / fac));
+            if (pe && pe.loaded) {
+              var sx = ((tx % fac) + fac) % fac, sy = ((ty % fac) + fac) % fac, ss = TILE / fac;
+              ctx.drawImage(pe.img, sx * ss, sy * ss, ss, ss, dx, dy, dw, dh);
               break;
             }
-          }
-          if (!drawnFallback) {
-            ctx.fillStyle = mapStyle === 'dark' ? '#0f1320' : '#0b1829';
-            ctx.fillRect(dx, dy, drawW, drawH);
           }
         }
       }
     }
-
-    const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.75);
+    var vig = ctx.createRadialGradient(W/2, H/2, Math.min(W, H)*0.28, W/2, H/2, Math.max(W, H)*0.75);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(3,6,14,0.40)');
+    vig.addColorStop(1, 'rgba(3,6,14,0.4)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, W, H);
   }
 
-  // =========================================================
-  // 5. VECTOR FLAGS (INDIA & NEPAL)
-  // =========================================================
-  function drawVectorFlag(ctx, country, x, y, w, h) {
-    ctx.save();
-    if (country === 'NP') {
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + w * 0.88, y + h * 0.44);
-      ctx.lineTo(x + w * 0.36, y + h * 0.44);
-      ctx.lineTo(x + w * 0.92, y + h);
-      ctx.lineTo(x, y + h);
-      ctx.closePath();
-      ctx.fillStyle = '#dc143c';
-      ctx.fill();
-      ctx.lineWidth = Math.max(1.2, h * 0.09);
-      ctx.strokeStyle = '#003893';
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(x + w * 0.28, y + h * 0.31, h * 0.11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(x + w * 0.30, y + h * 0.75, h * 0.13, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      const r = Math.min(3, h * 0.18);
-      roundRectPath(ctx, x, y, w, h, r);
-      ctx.clip();
-      const sh = h / 3;
-      ctx.fillStyle = '#FF9933';
-      ctx.fillRect(x, y, w, sh + 0.5);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(x, y + sh, w, sh + 0.5);
-      ctx.fillStyle = '#138808';
-      ctx.fillRect(x, y + sh * 2, w, sh + 0.5);
-
-      ctx.strokeStyle = '#000080';
-      ctx.lineWidth = Math.max(1, h * 0.065);
-      ctx.beginPath();
-      ctx.arc(x + w / 2, y + h / 2, sh * 0.36, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function roundRectPath(ctx, x, y, w, h, r) {
+  function rRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.lineTo(x + w - r, y);
@@ -1314,1105 +765,679 @@
     ctx.closePath();
   }
 
-  // =========================================================
-  // 6. BALANCED SMART-ZOOM & GLIDE CAMERA ENGINE
-  //    - Deep, crisp zoom-in for nearby places (<=50km -> z 10.6-11.5)
-  //    - Responsive yet silky zoom-in/zoom-out speed (not sluggish, not jerky)
-  //    - True real-time playback speed preserved during 60 FPS recording
-  // =========================================================
-  const canvas = document.getElementById('mapCanvas');
-  const ctx = canvas.getContext('2d');
-
-  let allTrips = [];
-  let activeTrips = [];
-  let yearFilter = '2026';
-  let minDistKm = 0;
-  let speedMult = 1.5;
-  let exportRes = 720;
-
-  const DEFAULT_WORLD = latLngToWorld(26.8, 81.2);
-  let cam = { wx: DEFAULT_WORLD.x, wy: DEFAULT_WORLD.y, zoom: 5.8 };
-
-  let isPlaying = false;
-  let isRecording = false;
-  let animTime = 0;
-  let lastFrameTs = 0;
-  let rafId = null;
-
-  // Balanced base durations @ 1x speed
-  const INTRO_SEC = 0.9;
-  const FINALE_ZOOM_SEC = 2.1;
-  const FINALE_HOLD_SEC = 2.8;
-
-  function worldToScreen(wx, wy, W, H, c) {
-    const worldPx = TILE_SIZE * Math.pow(2, c.zoom);
-    return {
-      x: W / 2 + (wx - c.wx) * worldPx,
-      y: H / 2 + (wy - c.wy) * worldPx
-    };
-  }
-
-  function computeFitCamera(points, W, H, padFactor = 0.62, minZ = 4.6, maxZ = 11.6) {
-    if (!points.length) return { wx: DEFAULT_WORLD.x, wy: DEFAULT_WORLD.y, zoom: 5.8 };
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const p of points) {
-      if (p.wx < minX) minX = p.wx;
-      if (p.wx > maxX) maxX = p.wx;
-      if (p.wy < minY) minY = p.wy;
-      if (p.wy > maxY) maxY = p.wy;
+  function drawFlag(ctx, cc, x, y, w, h) {
+    ctx.save();
+    if (cc === 'NP') {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w * 0.88, y + h * 0.44);
+      ctx.lineTo(x + w * 0.36, y + h * 0.44);
+      ctx.lineTo(x + w * 0.92, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fillStyle = '#dc143c'; ctx.fill();
+      ctx.lineWidth = Math.max(1.2, h * 0.09); ctx.strokeStyle = '#003893'; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(x + w * 0.28, y + h * 0.31, h * 0.11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + w * 0.30, y + h * 0.75, h * 0.13, 0, Math.PI * 2); ctx.fill();
+    } else {
+      rRect(ctx, x, y, w, h, Math.min(3, h * 0.18)); ctx.clip();
+      var sh = h / 3;
+      ctx.fillStyle = '#FF9933'; ctx.fillRect(x, y, w, sh + 0.5);
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y + sh, w, sh + 0.5);
+      ctx.fillStyle = '#138808'; ctx.fillRect(x, y + sh * 2, w, sh + 0.5);
+      ctx.strokeStyle = '#000080'; ctx.lineWidth = Math.max(1, h * 0.065);
+      ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, sh * 0.36, 0, Math.PI * 2); ctx.stroke();
     }
-    const spanX = Math.max(maxX - minX, 0.00025);
-    const spanY = Math.max(maxY - minY, 0.00025);
-    const zoomX = Math.log2((W * padFactor) / (spanX * TILE_SIZE));
-    const zoomY = Math.log2((H * padFactor) / (spanY * TILE_SIZE));
-    const zoom = clamp(Math.min(zoomX, zoomY), minZ, maxZ);
-    return { wx: (minX + maxX) / 2, wy: (minY + maxY) / 2, zoom };
+    ctx.restore();
   }
 
-  function buildSchedule(trips, W = canvas.width, H = canvas.height) {
-    const items = [];
+  // State
+  var canvas = document.getElementById('mapCanvas');
+  var ctx = canvas.getContext('2d');
+  var allTrips = [], activeTrips = [];
+  var yearFilter = '2026', minDistKm = 0, speedMult = 1.5, exportRes = 720;
+  var DEF_W = toWorld(26.8, 81.2);
+  var cam = { wx: DEF_W.x, wy: DEF_W.y, zoom: 5.8 };
+  var isPlaying = false, isRecording = false, isBusy = false;
+  var animTime = 0, lastTs = 0;
+
+  var INTRO_SEC = 0.85, FINALE_ZOOM_SEC = 2.0, FINALE_HOLD_SEC = 2.8;
+
+  function toScreen(wx, wy, W, H, c) {
+    var wp = TILE * Math.pow(2, c.zoom);
+    return { x: W / 2 + (wx - c.wx) * wp, y: H / 2 + (wy - c.wy) * wp };
+  }
+
+  function fitCam(pts, W, H, pad, minZ, maxZ) {
+    if (!pts.length) return { wx: DEF_W.x, wy: DEF_W.y, zoom: 5.8 };
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (var i = 0; i < pts.length; i++) {
+      if (pts[i].wx < x0) x0 = pts[i].wx;
+      if (pts[i].wx > x1) x1 = pts[i].wx;
+      if (pts[i].wy < y0) y0 = pts[i].wy;
+      if (pts[i].wy > y1) y1 = pts[i].wy;
+    }
+    var zx = Math.log2((W * pad) / (Math.max(x1 - x0, 0.00025) * TILE));
+    var zy = Math.log2((H * pad) / (Math.max(y1 - y0, 0.00025) * TILE));
+    return { wx: (x0 + x1) / 2, wy: (y0 + y1) / 2, zoom: clamp(Math.min(zx, zy), minZ, maxZ) };
+  }
+
+  function buildSchedule(trips, W, H) {
     if (!trips.length) {
-      return {
-        items: [], finaleStart: 0, finaleZoomEnd: 0, totalDuration: 0,
-        overviewCam: { wx: DEFAULT_WORLD.x, wy: DEFAULT_WORLD.y, zoom: 5.8 },
-        firstStartZoom: 9.0
-      };
+      return { items: [], finaleStart: 0, finaleZoomEnd: 0, totalDuration: 0, overviewCam: { wx: DEF_W.x, wy: DEF_W.y, zoom: 5.8 }, firstStartZoom: 9.0 };
     }
+    var allPts = [];
+    for (var k = 0; k < trips.length; k++) {
+      allPts.push(trips[k].points[0], trips[k].points[trips[k].points.length - 1]);
+    }
+    var ov = fitCam(allPts, W, H, 0.68, 4.5, 8.6);
+    var ovCam = { wx: ov.wx, wy: ov.wy + (H * 0.085) / (TILE * Math.pow(2, ov.zoom)), zoom: ov.zoom };
 
-    const allPts = trips.flatMap(tr => [tr.points[0], tr.points[tr.points.length - 1]]);
-    const rawOverview = computeFitCamera(allPts, W, H, 0.68, 4.5, 8.6);
-    const ovWorldPx = TILE_SIZE * Math.pow(2, rawOverview.zoom);
-    const overviewCam = {
-      wx: rawOverview.wx,
-      wy: rawOverview.wy + (H * 0.085) / ovWorldPx,
-      zoom: rawOverview.zoom
-    };
-
-    // Smart distance-aware zoom levels:
-    // Nearby places (<=50km) zoom deep into city/NCR detail (10.5 - 11.5)!
-    const meta = trips.map((tr) => {
-      const p0 = tr.points[0];
-      const p1 = tr.points[tr.points.length - 1];
-      const fit = computeFitCamera([p0, p1], W, H, 0.56, 5.8, 11.6);
-
-      let arrivalZoom, cruiseZoom;
-      if (tr.km <= 35) {
-        // Very close stops (Delhi-Noida 25km, Sonauli-Butwal 29km, Delhi-Ghaziabad 30km)
-        arrivalZoom = clamp(fit.zoom + 0.30, 10.8, 11.5);
-        cruiseZoom = clamp(fit.zoom - 0.10, 10.3, arrivalZoom - 0.18);
-      } else if (tr.km <= 60) {
-        // Nearby stops (Butwal-Tansen 40km, Greater Noida-Delhi 42km, Gorakhpur-Deoria 53km)
-        arrivalZoom = clamp(fit.zoom + 0.35, 10.2, 11.1);
-        cruiseZoom = clamp(fit.zoom - 0.15, 9.6, arrivalZoom - 0.25);
-      } else if (tr.km <= 110) {
-        // Regional short hops (Gurgaon-Greater Noida 68km, Tansen-Lumbini 72km, Deoria-Gopalganj 78km)
-        arrivalZoom = clamp(fit.zoom + 0.45, 9.4, 10.4);
-        cruiseZoom = clamp(fit.zoom - 0.15, 8.7, arrivalZoom - 0.35);
-      } else if (tr.km <= 280) {
-        // Inter-city trips (Gopalganj-Gorakhpur 122km, Varanasi 236km, Lucknow 272km)
-        arrivalZoom = clamp(fit.zoom + 0.65, 8.8, 9.8);
-        cruiseZoom = clamp(fit.zoom - 0.12, 7.6, arrivalZoom - 0.55);
-      } else {
-        // Long cross-state journeys (Gorakhpur-Greater Noida 726km, Delhi-Gorakhpur 765km)
-        arrivalZoom = clamp(fit.zoom + 1.65, 8.8, 9.7);
-        cruiseZoom = clamp(fit.zoom - 0.08, 6.2, 7.1);
-      }
-
-      return { fit, arrivalZoom, cruiseZoom };
+    var meta = trips.map(function(tr){
+      var f = fitCam([tr.points[0], tr.points[tr.points.length - 1]], W, H, 0.56, 5.8, 11.6);
+      var az, cz;
+      if (tr.km <= 35) { az = clamp(f.zoom + 0.30, 10.8, 11.5); cz = clamp(f.zoom - 0.10, 10.3, az - 0.18); }
+      else if (tr.km <= 60) { az = clamp(f.zoom + 0.35, 10.2, 11.1); cz = clamp(f.zoom - 0.15, 9.6, az - 0.25); }
+      else if (tr.km <= 110) { az = clamp(f.zoom + 0.45, 9.4, 10.4); cz = clamp(f.zoom - 0.15, 8.7, az - 0.35); }
+      else if (tr.km <= 280) { az = clamp(f.zoom + 0.65, 8.8, 9.8); cz = clamp(f.zoom - 0.12, 7.6, az - 0.55); }
+      else { az = clamp(f.zoom + 1.65, 8.8, 9.7); cz = clamp(f.zoom - 0.08, 6.2, 7.1); }
+      return { az: az, cz: cz };
     });
 
-    let t = INTRO_SEC / speedMult;
-    const firstArrivalZ = clamp(meta[0].arrivalZoom, 8.8, 10.8);
-    let prevEndZoom = firstArrivalZ;
-
-    for (let i = 0; i < trips.length; i++) {
-      const tr = trips[i];
-      const m = meta[i];
-      const nextM = meta[i + 1];
-
-      // Balanced trip timing: nearby trips snappy & smooth, long trips slightly longer
-      const distExtra = clamp(tr.km / 650, 0, 1.15);
-      const baseDraw = (tr.km <= 55 ? 1.55 : 1.80) + distExtra;
-      const baseHold = tr.km <= 55 ? 0.38 : 0.48;
-      const drawDur = baseDraw / speedMult;
-      const holdDur = baseHold / speedMult;
-
-      // If next trip is a nearby local cluster (e.g. arriving Greater Noida -> heading to Delhi 42km),
-      // zoom right into that local cluster zoom smoothly!
-      const nextIsLocal = nextM && trips[i + 1].km <= 60;
-      const endZoom = nextIsLocal
-        ? clamp(lerp(m.arrivalZoom, nextM.arrivalZoom, 0.55), 9.4, 11.4)
-        : m.arrivalZoom;
-
-      const startZoom = prevEndZoom;
-      const baseMid = (startZoom + endZoom) * 0.5;
-      // Only dip out if cruiseZoom is genuinely lower than start/end
-      const effectiveCruise = Math.min(baseMid, m.cruiseZoom);
-
-      items.push({
-        trip: tr,
-        index: i,
-        start: t,
-        drawEnd: t + drawDur,
-        end: t + drawDur + holdDur,
-        drawDur,
-        holdDur,
-        startZoom,
-        cruiseZoom: effectiveCruise,
-        endZoom,
-        fit: m.fit
-      });
-
-      prevEndZoom = endZoom;
-      t += drawDur + holdDur;
+    var items = [], t = INTRO_SEC / speedMult, firstZ = clamp(meta[0].az, 8.8, 10.8), prevZ = firstZ;
+    for (var i = 0; i < trips.length; i++) {
+      var tr = trips[i], m = meta[i], nM = meta[i + 1];
+      var drawDur = ((tr.km <= 55 ? 1.55 : 1.80) + clamp(tr.km / 650, 0, 1.15)) / speedMult;
+      var holdDur = (tr.km <= 55 ? 0.36 : 0.45) / speedMult;
+      var nextLocal = nM && trips[i + 1].km <= 60;
+      var endZ = nextLocal ? clamp(lerp(m.az, nM.az, 0.55), 9.4, 11.4) : m.az;
+      var startZ = prevZ, effCruise = Math.min((startZ + endZ) * 0.5, m.cz);
+      items.push({ trip: tr, start: t, drawEnd: t + drawDur, end: t + drawDur + holdDur, drawDur: drawDur, holdDur: holdDur, startZ: startZ, cruiseZ: effCruise, endZ: endZ });
+      prevZ = endZ; t += drawDur + holdDur;
     }
-
-    const finaleStart = t;
-    const finaleZoomEnd = t + FINALE_ZOOM_SEC / Math.min(speedMult, 1.8);
-    const totalDuration = finaleZoomEnd + FINALE_HOLD_SEC / Math.min(speedMult, 1.5);
-
-    return { items, finaleStart, finaleZoomEnd, totalDuration, overviewCam, firstStartZoom: firstArrivalZ };
+    var fStart = t, fEnd = t + FINALE_ZOOM_SEC / Math.min(speedMult, 1.8);
+    return { items: items, finaleStart: fStart, finaleZoomEnd: fEnd, totalDuration: fEnd + FINALE_HOLD_SEC / Math.min(speedMult, 1.5), overviewCam: ovCam, firstStartZoom: firstZ };
   }
 
-  let schedule = buildSchedule([]);
+  var schedule = buildSchedule([], canvas.width, canvas.height);
 
-  function getTargetCamera(t, W, H) {
-    if (!activeTrips.length || !schedule.items.length) {
-      return { wx: DEFAULT_WORLD.x, wy: DEFAULT_WORLD.y, zoom: 5.8 };
+  function getTargetCam(t) {
+    if (!activeTrips.length || !schedule.items.length) return { wx: DEF_W.x, wy: DEF_W.y, zoom: 5.8 };
+    var f0 = schedule.items[0], pStart = f0.trip.points[0];
+    if (t < f0.start) {
+      var e = easeSine(clamp(t / f0.start, 0, 1));
+      return { wx: pStart.wx, wy: pStart.wy, zoom: lerp(clamp(schedule.firstStartZoom - 1.2, 6.8, 9.2), schedule.firstStartZoom, e) };
     }
-
-    const firstItem = schedule.items[0];
-    const firstStart = firstItem.trip.points[0];
-
-    // 1. Intro glide-in
-    if (t < firstItem.start) {
-      const p = clamp(t / firstItem.start, 0, 1);
-      const e = easeInOutSine(p);
-      const introZoom = clamp(schedule.firstStartZoom - 1.2, 6.8, 9.2);
-      const firstAhead = samplePath(firstItem.trip.points, 0.08);
-      return {
-        wx: lerp(firstStart.wx, lerp(firstStart.wx, firstAhead.wx, 0.2), e),
-        wy: lerp(firstStart.wy, lerp(firstStart.wy, firstAhead.wy, 0.2), e),
-        zoom: lerp(introZoom, schedule.firstStartZoom, e)
-      };
-    }
-
-    // 2. Active trips: responsive zoom-in/out while continuously gliding forward
-    for (let i = 0; i < schedule.items.length; i++) {
-      const item = schedule.items[i];
-      if (t >= item.start && t <= item.end) {
-        const pts = item.trip.points;
-        const endPt = pts[pts.length - 1];
-        const nextItem = schedule.items[i + 1];
-
-        if (t <= item.drawEnd) {
-          const u = clamp((t - item.start) / item.drawDur, 0, 1);
-          const eu = easeInOutSine(u);
-
-          const head = samplePath(pts, eu);
-          const lookAhead = samplePath(pts, Math.min(1, eu + 0.16));
-          const leadWeight = Math.sin(u * Math.PI) * 0.32;
-          const posWx = lerp(head.wx, lookAhead.wx, leadWeight);
-          const posWy = lerp(head.wy, lookAhead.wy, leadWeight);
-
-          // Smooth zoom curve: startZoom -> cruiseZoom -> endZoom
-          const baseZoom = lerp(item.startZoom, item.endZoom, easeInOutSine(u));
-          const bell = Math.pow(Math.sin(u * Math.PI), 1.25);
-          const dip = Math.max(0, baseZoom - item.cruiseZoom);
-          const z = baseZoom - dip * bell;
-
-          return { wx: posWx, wy: posWy, zoom: z };
-        } else {
-          // Short arrival hold: gently start gliding toward next stop
-          const hu = clamp((t - item.drawEnd) / item.holdDur, 0, 1);
-          const drift = easeInOutSine(clamp((hu - 0.2) / 0.8, 0, 1));
-
-          if (nextItem) {
-            const nextStep = samplePath(nextItem.trip.points, 0.12);
-            const nextEarlyZoom = lerp(item.endZoom, nextItem.cruiseZoom, 0.22);
-            return {
-              wx: lerp(endPt.wx, nextStep.wx, drift * 0.30),
-              wy: lerp(endPt.wy, nextStep.wy, drift * 0.30),
-              zoom: lerp(item.endZoom, nextEarlyZoom, drift)
-            };
-          } else {
-            return {
-              wx: lerp(endPt.wx, schedule.overviewCam.wx, drift * 0.10),
-              wy: lerp(endPt.wy, schedule.overviewCam.wy, drift * 0.10),
-              zoom: lerp(item.endZoom, schedule.overviewCam.zoom, drift * 0.10)
-            };
-          }
+    for (var i = 0; i < schedule.items.length; i++) {
+      var it = schedule.items[i];
+      if (t >= it.start && t <= it.end) {
+        var pts = it.trip.points, endPt = pts[pts.length - 1];
+        if (t <= it.drawEnd) {
+          var u = clamp((t - it.start) / it.drawDur, 0, 1), eu = easeSine(u);
+          var head = samplePath(pts, eu), ahead = samplePath(pts, Math.min(1, eu + 0.14));
+          var lw = Math.sin(u * Math.PI) * 0.28;
+          var baseZ = lerp(it.startZ, it.endZ, eu);
+          var dip = Math.max(0, baseZ - it.cruiseZ) * Math.pow(Math.sin(u * Math.PI), 1.25);
+          return { wx: lerp(head.wx, ahead.wx, lw), wy: lerp(head.wy, ahead.wy, lw), zoom: baseZ - dip };
         }
+        return { wx: endPt.wx, wy: endPt.wy, zoom: it.endZ };
       }
     }
-
-    // 3. Finale: clean smooth zoom-out to full route network
-    const lastItem = schedule.items[schedule.items.length - 1];
-    const lastPt = lastItem.trip.points[lastItem.trip.points.length - 1];
-    const startFinaleWx = lerp(lastPt.wx, schedule.overviewCam.wx, 0.10);
-    const startFinaleWy = lerp(lastPt.wy, schedule.overviewCam.wy, 0.10);
-    const startFinaleZoom = lerp(lastItem.endZoom, schedule.overviewCam.zoom, 0.10);
-
-    const fu = clamp((t - schedule.finaleStart) / (schedule.finaleZoomEnd - schedule.finaleStart), 0, 1);
-    const ef = easeInOutSine(fu);
-    return {
-      wx: lerp(startFinaleWx, schedule.overviewCam.wx, ef),
-      wy: lerp(startFinaleWy, schedule.overviewCam.wy, ef),
-      zoom: lerp(startFinaleZoom, schedule.overviewCam.zoom, ef)
-    };
+    var lastIt = schedule.items[schedule.items.length - 1], lastPt = lastIt.trip.points[lastIt.trip.points.length - 1];
+    var ef = easeSine(clamp((t - schedule.finaleStart) / (schedule.finaleZoomEnd - schedule.finaleStart), 0, 1));
+    return { wx: lerp(lastPt.wx, schedule.overviewCam.wx, ef), wy: lerp(lastPt.wy, schedule.overviewCam.wy, ef), zoom: lerp(lastIt.endZ, schedule.overviewCam.zoom, ef) };
   }
 
-  // =========================================================
-  // 7. MAIN CANVAS RENDERER (CLEAN VIDEO — NO TOP OVERLAY!)
-  // =========================================================
-  function renderFrame(t, dt, snapCam = false) {
-    const W = canvas.width;
-    const H = canvas.height;
-    const S = W / 720;
-
-    const target = getTargetCamera(t, W, H);
-    if (snapCam) {
-      cam.wx = target.wx;
-      cam.wy = target.wy;
-      cam.zoom = target.zoom;
+  function renderFrame(t, dt, snap) {
+    var W = canvas.width, H = canvas.height, S = W / 720;
+    var tgt = getTargetCam(t);
+    if (snap) {
+      cam.wx = tgt.wx; cam.wy = tgt.wy; cam.zoom = tgt.zoom;
     } else {
-      // Responsive, speed-aware silky damping so zoom-in/out keeps up at 1x, 2x, 3x!
-      const safeDt = Math.max(dt, 0.004);
-      const sFactor = clamp(speedMult, 0.85, 2.4);
-      const posAlpha = 1 - Math.exp(-safeDt * 7.2 * sFactor);
-      const zoomAlpha = 1 - Math.exp(-safeDt * 5.6 * sFactor);
-      cam.wx = lerp(cam.wx, target.wx, posAlpha);
-      cam.wy = lerp(cam.wy, target.wy, posAlpha);
-      cam.zoom = lerp(cam.zoom, target.zoom, zoomAlpha);
+      var sd = Math.max(dt, 0.004), sf = clamp(speedMult, 0.85, 2.4);
+      cam.wx = lerp(cam.wx, tgt.wx, 1 - Math.exp(-sd * 7.2 * sf));
+      cam.wy = lerp(cam.wy, tgt.wy, 1 - Math.exp(-sd * 7.2 * sf));
+      cam.zoom = lerp(cam.zoom, tgt.zoom, 1 - Math.exp(-sd * 5.6 * sf));
     }
-
-    drawTileMap(ctx, W, H, cam.wx, cam.wy, cam.zoom);
-
+    drawMap(ctx, W, H, cam.wx, cam.wy, cam.zoom);
     if (!activeTrips.length || !schedule.items.length) return;
 
-    const visitedMap = new Map();
-    const first = activeTrips[0];
-    const startAppear = clamp(t / (INTRO_SEC / speedMult), 0, 1);
-    if (startAppear > 0.05) {
-      const p0 = first.points[0];
-      visitedMap.set(first.fromName, {
-        name: first.fromName,
-        country: first.fromCountry,
-        wx: p0.wx,
-        wy: p0.wy,
-        color: first.color,
-        pop: easeOutBack(startAppear),
-        isCurrent: t < schedule.items[0].start
-      });
+    var visited = {}, activePopup = null, headDot = null;
+    var fTr = activeTrips[0], sApp = clamp(t / (INTRO_SEC / speedMult), 0, 1);
+    if (sApp > 0.05) {
+      visited[fTr.fromName] = { name: fTr.fromName, country: fTr.fromCountry, wx: fTr.points[0].wx, wy: fTr.points[0].wy, color: fTr.color, pop: easeOutBack(sApp), cur: t < schedule.items[0].start };
     }
 
-    let activePopup = null;
-    let headDot = null;
+    var inFin = t >= schedule.finaleStart;
+    var traceRoute = function(pts, mI, mF, color) {
+      ctx.beginPath();
+      for (var j = 0; j <= mI; j++) {
+        var sp = toScreen(pts[j].wx, pts[j].wy, W, H, cam);
+        if (j === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+      }
+      if (mI < pts.length - 1) {
+        var fr = mF - mI;
+        var sp2 = toScreen(lerp(pts[mI].wx, pts[mI + 1].wx, fr), lerp(pts[mI].wy, pts[mI + 1].wy, fr), W, H, cam);
+        ctx.lineTo(sp2.x, sp2.y);
+        headDot = { x: sp2.x, y: sp2.y, color: color };
+      }
+    };
 
-    for (const item of schedule.items) {
-      if (t < item.start) break;
-      const pts = item.trip.points;
-      const done = t >= item.drawEnd;
-      const u = done ? 1 : easeInOutSine(clamp((t - item.start) / item.drawDur, 0, 1));
-      const maxIdxF = u * (pts.length - 1);
-      const maxIdx = Math.floor(maxIdxF);
+    for (var i = 0; i < schedule.items.length; i++) {
+      var it = schedule.items[i];
+      if (t < it.start) break;
+      var pts = it.trip.points, done = t >= it.drawEnd;
+      if (!visited[it.trip.fromName]) {
+        visited[it.trip.fromName] = { name: it.trip.fromName, country: it.trip.fromCountry, wx: pts[0].wx, wy: pts[0].wy, color: it.trip.color, pop: 1, cur: false };
+      }
+      var u = done ? 1 : easeSine(clamp((t - it.start) / it.drawDur, 0, 1));
+      var mF = u * (pts.length - 1), mI = Math.floor(mF), isCur = t >= it.start && t <= it.end;
 
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      const buildPath = () => {
-        ctx.beginPath();
-        for (let i = 0; i <= maxIdx; i++) {
-          const sp = worldToScreen(pts[i].wx, pts[i].wy, W, H, cam);
-          if (i === 0) ctx.moveTo(sp.x, sp.y);
-          else ctx.lineTo(sp.x, sp.y);
-        }
-        if (maxIdx < pts.length - 1) {
-          const frac = maxIdxF - maxIdx;
-          const hx = lerp(pts[maxIdx].wx, pts[maxIdx + 1].wx, frac);
-          const hy = lerp(pts[maxIdx].wy, pts[maxIdx + 1].wy, frac);
-          const sp = worldToScreen(hx, hy, W, H, cam);
-          ctx.lineTo(sp.x, sp.y);
-          headDot = { x: sp.x, y: sp.y, color: item.trip.color };
-        }
-      };
-
-      const isCurrent = t >= item.start && t <= item.end;
-      const inFinale = t >= schedule.finaleStart;
-
-      buildPath();
-      ctx.strokeStyle = item.trip.color;
-      ctx.globalAlpha = isCurrent ? 0.42 : (inFinale ? 0.34 : 0.22);
-      ctx.lineWidth = (isCurrent ? 15 : 10) * S;
-      ctx.stroke();
-
-      buildPath();
-      ctx.globalAlpha = isCurrent ? 0.98 : (inFinale ? 0.92 : 0.72);
-      ctx.lineWidth = (isCurrent ? 6.2 : 4.2) * S;
-      ctx.stroke();
-
-      buildPath();
-      ctx.strokeStyle = '#ffffff';
-      ctx.globalAlpha = isCurrent ? 0.85 : 0.38;
-      ctx.lineWidth = (isCurrent ? 2.2 : 1.3) * S;
-      ctx.stroke();
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      traceRoute(pts, mI, mF, it.trip.color);
+      ctx.strokeStyle = it.trip.color; ctx.globalAlpha = isCur ? 0.42 : (inFin ? 0.34 : 0.22); ctx.lineWidth = (isCur ? 15 : 10) * S; ctx.stroke();
+      traceRoute(pts, mI, mF, it.trip.color);
+      ctx.globalAlpha = isCur ? 0.98 : (inFin ? 0.92 : 0.72); ctx.lineWidth = (isCur ? 6.2 : 4.2) * S; ctx.stroke();
+      traceRoute(pts, mI, mF, it.trip.color);
+      ctx.strokeStyle = '#fff'; ctx.globalAlpha = isCur ? 0.85 : 0.38; ctx.lineWidth = (isCur ? 2.2 : 1.3) * S; ctx.stroke();
       ctx.restore();
 
       if (done) {
-        const arrProgress = clamp((t - item.drawEnd) / Math.max(0.24, item.holdDur * 0.7), 0, 1);
-        const endPt = pts[pts.length - 1];
-        visitedMap.set(item.trip.toName, {
-          name: item.trip.toName,
-          country: item.trip.toCountry,
-          wx: endPt.wx,
-          wy: endPt.wy,
-          color: item.trip.color,
-          pop: easeOutBack(arrProgress),
-          ripple: arrProgress,
-          isCurrent: t <= item.end
-        });
-
-        const popAge = t - item.drawEnd;
-        const popLife = Math.max(0.65, item.holdDur * 1.5);
-        if (popAge >= 0 && popAge <= popLife) {
-          const pf = popAge / popLife;
-          const sp = worldToScreen(endPt.wx, endPt.wy, W, H, cam);
-          activePopup = {
-            x: sp.x,
-            y: sp.y - (54 + pf * 30) * S,
-            text: `+${formatKm(item.trip.km)} km`,
-            alpha: pf < 0.2 ? pf / 0.2 : (pf > 0.7 ? 1 - (pf - 0.7) / 0.3 : 1),
-            color: item.trip.color
-          };
+        var ap = clamp((t - it.drawEnd) / Math.max(0.24, it.holdDur * 0.7), 0, 1), ep = pts[pts.length - 1];
+        visited[it.trip.toName] = { name: it.trip.toName, country: it.trip.toCountry, wx: ep.wx, wy: ep.wy, color: it.trip.color, pop: easeOutBack(ap), rip: ap, cur: t <= it.end };
+        var pAge = t - it.drawEnd, pLife = Math.max(0.65, it.holdDur * 1.5);
+        if (pAge >= 0 && pAge <= pLife) {
+          var pf = pAge / pLife, esp = toScreen(ep.wx, ep.wy, W, H, cam);
+          activePopup = { x: esp.x, y: esp.y - (54 + pf * 30) * S, text: '+' + fmtKm(it.trip.km) + ' km', alpha: pf < 0.2 ? pf / 0.2 : (pf > 0.7 ? 1 - (pf - 0.7) / 0.3 : 1), color: it.trip.color };
         }
       }
     }
 
-    if (headDot && t < schedule.finaleStart) {
+    if (headDot && !inFin) {
       ctx.save();
-      const grad = ctx.createRadialGradient(headDot.x, headDot.y, 1 * S, headDot.x, headDot.y, 20 * S);
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.35, headDot.color);
-      grad.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(headDot.x, headDot.y, 20 * S, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(headDot.x, headDot.y, 5.5 * S, 0, Math.PI * 2);
-      ctx.fill();
+      var g = ctx.createRadialGradient(headDot.x, headDot.y, 1 * S, headDot.x, headDot.y, 20 * S);
+      g.addColorStop(0, '#fff'); g.addColorStop(0.35, headDot.color); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(headDot.x, headDot.y, 20 * S, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(headDot.x, headDot.y, 5.5 * S, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    const places = Array.from(visitedMap.values());
-    places.sort((a, b) => (a.isCurrent ? 1 : 0) - (b.isCurrent ? 1 : 0));
+    var places = Object.keys(visited).map(function(k){ return visited[k]; });
+    places.sort(function(a, b){ return (a.cur ? 1 : 0) - (b.cur ? 1 : 0); });
+    var boxes = [];
 
-    const placedBoxes = [];
-    const inFinale = t >= schedule.finaleStart;
-
-    for (const pl of places) {
-      const sp = worldToScreen(pl.wx, pl.wy, W, H, cam);
-      if (sp.x < -80 * S || sp.x > W + 80 * S || sp.y < -80 * S || sp.y > H + 80 * S) continue;
-
-      if (pl.isCurrent && pl.ripple !== undefined && pl.ripple < 1) {
-        ctx.save();
-        ctx.strokeStyle = pl.color;
-        ctx.globalAlpha = (1 - pl.ripple) * 0.75;
-        ctx.lineWidth = 3 * S;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, (8 + pl.ripple * 36) * S, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
+    for (var p = 0; p < places.length; p++) {
+      var pl = places[p], psp = toScreen(pl.wx, pl.wy, W, H, cam);
+      if (psp.x < -80 * S || psp.x > W + 80 * S || psp.y < -80 * S || psp.y > H + 80 * S) continue;
+      if (pl.cur && pl.rip !== undefined && pl.rip < 1) {
+        ctx.save(); ctx.strokeStyle = pl.color; ctx.globalAlpha = (1 - pl.rip) * 0.75; ctx.lineWidth = 3 * S;
+        ctx.beginPath(); ctx.arc(psp.x, psp.y, (8 + pl.rip * 36) * S, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       }
-
       ctx.save();
-      const pinR = (pl.isCurrent ? 7.5 : 5.5) * S * clamp(pl.pop, 0.2, 1.15);
-      ctx.shadowColor = pl.color;
-      ctx.shadowBlur = 12 * S;
-      ctx.fillStyle = pl.color;
-      ctx.beginPath();
-      ctx.arc(sp.x, sp.y, pinR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = 2.4 * S;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-      ctx.restore();
+      var pr = (pl.cur ? 7.5 : 5.5) * S * clamp(pl.pop, 0.2, 1.15);
+      ctx.shadowColor = pl.color; ctx.shadowBlur = 12 * S; ctx.fillStyle = pl.color;
+      ctx.beginPath(); ctx.arc(psp.x, psp.y, pr, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0; ctx.lineWidth = 2.4 * S; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
 
-      const fontSize = (pl.isCurrent ? 20 : (inFinale ? 15 : 17)) * S;
-      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`;
-      const textW = ctx.measureText(pl.name).width;
-      const flagW = 20 * S;
-      const flagH = 14 * S;
-      const padX = 11 * S;
-      const gap = 7 * S;
-      const pillW = padX * 2 + flagW + gap + textW;
-      const pillH = (pl.isCurrent ? 34 : 28) * S;
-
-      const candidates = [
-        { x: sp.x - pillW / 2, y: sp.y - pinR - pillH - 8 * S },
-        { x: sp.x - pillW / 2, y: sp.y + pinR + 8 * S },
-        { x: sp.x + pinR + 10 * S, y: sp.y - pillH / 2 },
-        { x: sp.x - pinR - pillW - 10 * S, y: sp.y - pillH / 2 }
+      var fs = (pl.cur ? 20 : (inFin ? 15 : 17)) * S;
+      ctx.font = '700 ' + fs + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+      var tw = ctx.measureText(pl.name).width, fw = 20 * S, fh = 14 * S, px = 11 * S, gp = 7 * S;
+      var pw = px * 2 + fw + gp + tw, ph = (pl.cur ? 34 : 28) * S;
+      var cands = [
+        { x: psp.x - pw / 2, y: psp.y - pr - ph - 8 * S },
+        { x: psp.x - pw / 2, y: psp.y + pr + 8 * S },
+        { x: psp.x + pr + 10 * S, y: psp.y - ph / 2 },
+        { x: psp.x - pr - pw - 10 * S, y: psp.y - ph / 2 }
       ];
-
-      let chosen = null;
-      for (const c of candidates) {
-        const bx = clamp(c.x, 14 * S, W - pillW - 14 * S);
-        const by = clamp(c.y, 18 * S, H - (inFinale ? 280 * S : 24 * S) - pillH);
-        const overlaps = placedBoxes.some(b =>
-          bx < b.x + b.w + 4 * S && bx + pillW + 4 * S > b.x &&
-          by < b.y + b.h + 4 * S && by + pillH + 4 * S > b.y
-        );
-        if (!overlaps) { chosen = { x: bx, y: by, w: pillW, h: pillH }; break; }
+      var ch = null;
+      for (var c = 0; c < cands.length; c++) {
+        var bx = clamp(cands[c].x, 14 * S, W - pw - 14 * S);
+        var by = clamp(cands[c].y, 18 * S, H - (inFin ? 280 * S : 24 * S) - ph);
+        var ovl = false;
+        for (var b = 0; b < boxes.length; b++) {
+          if (bx < boxes[b].x + boxes[b].w + 4 * S && bx + pw + 4 * S > boxes[b].x && by < boxes[b].y + boxes[b].h + 4 * S && by + ph + 4 * S > boxes[b].y) {
+            ovl = true; break;
+          }
+        }
+        if (!ovl) { ch = { x: bx, y: by, w: pw, h: ph }; break; }
       }
-
-      if (!chosen && pl.isCurrent) {
-        chosen = {
-          x: clamp(sp.x - pillW / 2, 14 * S, W - pillW - 14 * S),
-          y: clamp(sp.y - pinR - pillH - 8 * S, 18 * S, H - pillH - 20 * S),
-          w: pillW, h: pillH
-        };
+      if (!ch && pl.cur) {
+        ch = { x: clamp(psp.x - pw / 2, 14 * S, W - pw - 14 * S), y: clamp(psp.y - pr - ph - 8 * S, 18 * S, H - ph - 20 * S), w: pw, h: ph };
       }
-
-      if (chosen) {
-        placedBoxes.push(chosen);
+      if (ch) {
+        boxes.push(ch);
         ctx.save();
-        const sc = clamp(pl.pop, 0.01, 1.08);
-        const cx = chosen.x + chosen.w / 2;
-        const cy = chosen.y + chosen.h / 2;
-        ctx.translate(cx, cy);
-        ctx.scale(sc, sc);
-        ctx.translate(-cx, -cy);
-
-        roundRectPath(ctx, chosen.x, chosen.y, chosen.w, chosen.h, chosen.h / 2);
-        ctx.fillStyle = pl.isCurrent ? 'rgba(11, 15, 28, 0.92)' : 'rgba(11, 15, 28, 0.78)';
-        ctx.fill();
-        ctx.lineWidth = (pl.isCurrent ? 1.8 : 1.1) * S;
-        ctx.strokeStyle = pl.isCurrent ? pl.color : 'rgba(255,255,255,0.22)';
-        ctx.stroke();
-
-        const fx = chosen.x + padX;
-        const fy = chosen.y + (chosen.h - flagH) / 2;
-        drawVectorFlag(ctx, pl.country, fx, fy, flagW, flagH);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.textBaseline = 'middle';
-        ctx.textAlign = 'left';
-        ctx.fillText(pl.name, fx + flagW + gap, chosen.y + chosen.h / 2 + 0.5 * S);
+        var sc = clamp(pl.pop, 0.01, 1.08), cx = ch.x + ch.w / 2, cy = ch.y + ch.h / 2;
+        ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+        rRect(ctx, ch.x, ch.y, ch.w, ch.h, ch.h / 2);
+        ctx.fillStyle = pl.cur ? 'rgba(11,15,28,0.92)' : 'rgba(11,15,28,0.78)'; ctx.fill();
+        ctx.lineWidth = (pl.cur ? 1.8 : 1.1) * S; ctx.strokeStyle = pl.cur ? pl.color : 'rgba(255,255,255,0.22)'; ctx.stroke();
+        drawFlag(ctx, pl.country, ch.x + px, ch.y + (ch.h - fh) / 2, fw, fh);
+        ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        ctx.fillText(pl.name, ch.x + px + fw + gp, ch.y + ch.h / 2 + 0.5 * S);
         ctx.restore();
       }
     }
 
     if (activePopup && activePopup.alpha > 0.02) {
-      ctx.save();
-      ctx.globalAlpha = activePopup.alpha;
-      const fs = 22 * S;
-      ctx.font = `800 ${fs}px -apple-system, BlinkMacSystemFont, "Inter", sans-serif`;
-      const tw = ctx.measureText(activePopup.text).width;
-      const bw = tw + 26 * S;
-      const bh = 38 * S;
-      const bx = clamp(activePopup.x - bw / 2, 18 * S, W - bw - 18 * S);
-      const by = clamp(activePopup.y - bh / 2, 24 * S, H - bh - 24 * S);
-
-      roundRectPath(ctx, bx, by, bw, bh, bh / 2);
-      ctx.fillStyle = 'rgba(8, 12, 24, 0.88)';
-      ctx.fill();
-      ctx.lineWidth = 2 * S;
-      ctx.strokeStyle = activePopup.color;
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(activePopup.text, bx + bw / 2, by + bh / 2 + 0.5 * S);
+      ctx.save(); ctx.globalAlpha = activePopup.alpha;
+      ctx.font = '800 ' + (22 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif';
+      var btw = ctx.measureText(activePopup.text).width + 26 * S, bth = 38 * S;
+      var pbx = clamp(activePopup.x - btw / 2, 18 * S, W - btw - 18 * S);
+      var pby = clamp(activePopup.y - bth / 2, 24 * S, H - bth - 24 * S);
+      rRect(ctx, pbx, pby, btw, bth, bth / 2);
+      ctx.fillStyle = 'rgba(8,12,24,0.88)'; ctx.fill(); ctx.lineWidth = 2 * S; ctx.strokeStyle = activePopup.color; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(activePopup.text, pbx + btw / 2, pby + bth / 2 + 0.5 * S);
       ctx.restore();
     }
 
-    // Finale Summary Card
     if (t >= schedule.finaleZoomEnd - 0.65) {
-      const cardU = clamp((t - (schedule.finaleZoomEnd - 0.65)) / 0.75, 0, 1);
-      const ec = easeOutCubic(cardU);
-      const totalKm = activeTrips.reduce((s, tr) => s + tr.km, 0);
-      const uniquePlaces = new Set();
-      const uniqueCountries = new Set();
-      for (const tr of activeTrips) {
-        uniquePlaces.add(tr.fromName);
-        uniquePlaces.add(tr.toName);
-        uniqueCountries.add(tr.fromCountry);
-        uniqueCountries.add(tr.toCountry);
+      var ec = easeOutCubic(clamp((t - (schedule.finaleZoomEnd - 0.65)) / 0.75, 0, 1));
+      var totKm = 0, uP = {}, uC = {};
+      for (var z = 0; z < activeTrips.length; z++) {
+        totKm += activeTrips[z].km;
+        uP[activeTrips[z].fromName] = 1; uP[activeTrips[z].toName] = 1;
+        uC[activeTrips[z].fromCountry] = 1; uC[activeTrips[z].toCountry] = 1;
       }
-
-      const cardW = W * 0.86;
-      const cardH = 228 * S;
-      const cardX = (W - cardW) / 2;
-      const cardY = H - cardH - 52 * S + (1 - ec) * 55 * S;
-
-      ctx.save();
-      ctx.globalAlpha = ec;
-      roundRectPath(ctx, cardX, cardY, cardW, cardH, 28 * S);
-      const bgGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
-      bgGrad.addColorStop(0, 'rgba(13, 18, 34, 0.92)');
-      bgGrad.addColorStop(1, 'rgba(19, 24, 46, 0.90)');
-      ctx.fillStyle = bgGrad;
-      ctx.fill();
-      ctx.lineWidth = 1.6 * S;
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.stroke();
-
-      const yearText = (yearFilter === 'ALL' ? 'TRAVEL' : yearFilter) + ' RECAP';
-      ctx.font = `800 ${15 * S}px -apple-system, BlinkMacSystemFont, "Inter", sans-serif`;
-      ctx.fillStyle = '#93c5fd';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(yearText, W / 2, cardY + 34 * S);
-
-      const countU = easeOutCubic(clamp((t - (schedule.finaleZoomEnd - 0.4)) / 1.0, 0, 1));
-      const shownKm = formatKm(totalKm * countU);
-      ctx.font = `900 ${52 * S}px -apple-system, BlinkMacSystemFont, "Inter", sans-serif`;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(`${shownKm} km`, W / 2, cardY + 94 * S);
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-      ctx.lineWidth = 1 * S;
-      ctx.beginPath();
-      ctx.moveTo(cardX + 36 * S, cardY + 136 * S);
-      ctx.lineTo(cardX + cardW - 36 * S, cardY + 136 * S);
-      ctx.stroke();
-
-      const cols = [
-        { val: String(uniquePlaces.size), lbl: 'PLACES' },
-        { val: String(uniqueCountries.size), lbl: uniqueCountries.size === 1 ? 'COUNTRY' : 'COUNTRIES' },
-        { val: String(activeTrips.length), lbl: 'TRIPS' }
+      var cW = W * 0.86, cH = 228 * S, cX = (W - cW) / 2, cY = H - cH - 52 * S + (1 - ec) * 55 * S;
+      ctx.save(); ctx.globalAlpha = ec;
+      rRect(ctx, cX, cY, cW, cH, 28 * S);
+      var bg = ctx.createLinearGradient(cX, cY, cX + cW, cY + cH);
+      bg.addColorStop(0, 'rgba(13,18,34,0.92)'); bg.addColorStop(1, 'rgba(19,24,46,0.90)');
+      ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 1.6 * S; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 ' + (15 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif'; ctx.fillStyle = '#93c5fd';
+      ctx.fillText((yearFilter === 'ALL' ? 'TRAVEL' : yearFilter) + ' RECAP', W / 2, cY + 34 * S);
+      var cu = easeOutCubic(clamp((t - (schedule.finaleZoomEnd - 0.4)) / 1.0, 0, 1));
+      ctx.font = '900 ' + (52 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif'; ctx.fillStyle = '#fff';
+      ctx.fillText(fmtKm(totKm * cu) + ' km', W / 2, cY + 94 * S);
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1 * S;
+      ctx.beginPath(); ctx.moveTo(cX + 36 * S, cY + 136 * S); ctx.lineTo(cX + cW - 36 * S, cY + 136 * S); ctx.stroke();
+      var cKeys = Object.keys(uC);
+      var cols = [
+        [String(Object.keys(uP).length), 'PLACES'],
+        [String(cKeys.length), cKeys.length === 1 ? 'COUNTRY' : 'COUNTRIES'],
+        [String(activeTrips.length), 'TRIPS']
       ];
-      const colW = (cardW - 40 * S) / 3;
-      cols.forEach((c, idx) => {
-        const cx = cardX + 20 * S + colW * (idx + 0.5);
-        ctx.font = `800 ${26 * S}px -apple-system, BlinkMacSystemFont, "Inter", sans-serif`;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(c.val, cx, cardY + 166 * S);
-        ctx.font = `700 ${12 * S}px -apple-system, BlinkMacSystemFont, "Inter", sans-serif`;
-        ctx.fillStyle = '#9aa4bf';
-        ctx.fillText(c.lbl, cx, cardY + 194 * S);
-      });
-
-      const cList = Array.from(uniqueCountries);
-      cList.forEach((cc, i) => {
-        const fw = 22 * S, fh = 15 * S;
-        drawVectorFlag(ctx, cc, cardX + cardW - 28 * S - (cList.length - i) * (fw + 7 * S) + 7 * S, cardY + 26 * S, fw, fh);
-      });
-
+      var colW = (cW - 40 * S) / 3;
+      for (var ci = 0; ci < 3; ci++) {
+        var ccx = cX + 20 * S + colW * (ci + 0.5);
+        ctx.font = '800 ' + (26 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif'; ctx.fillStyle = '#fff';
+        ctx.fillText(cols[ci][0], ccx, cY + 166 * S);
+        ctx.font = '700 ' + (12 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif'; ctx.fillStyle = '#9aa4bf';
+        ctx.fillText(cols[ci][1], ccx, cY + 194 * S);
+      }
+      for (var fi = 0; fi < cKeys.length; fi++) {
+        drawFlag(ctx, cKeys[fi], cX + cW - 28 * S - (cKeys.length - fi) * (29 * S) + 7 * S, cY + 26 * S, 22 * S, 15 * S);
+      }
       ctx.restore();
     }
   }
 
-  // =========================================================
-  // 8. TILE PRE-WARMING FOR CRISP ZOOM-IN (UP TO ZOOM 12)
-  // =========================================================
-  async function prewarmTiles() {
-    if (!activeTrips.length) return;
-    const W = canvas.width, H = canvas.height;
-    const sampleCount = 34;
-    const promises = [];
-    const seen = new Set();
-
-    for (let i = 0; i <= sampleCount; i++) {
-      const t = (i / sampleCount) * schedule.totalDuration;
-      const c = getTargetCamera(t, W, H);
-      const zInt = clamp(Math.floor(c.zoom), 4, 12);
-      const levels = zInt >= 10 ? [zInt, zInt - 2] : [zInt];
-
-      for (const zl of levels) {
-        const n = 1 << zl;
-        const cx = Math.floor(c.wx * n);
-        const cy = Math.floor(c.wy * n);
-        const rad = zl === zInt ? 1 : 1;
-        for (let dy = -rad; dy <= rad; dy++) {
-          for (let dx = -rad; dx <= rad; dx++) {
-            const tx = cx + dx, ty = cy + dy;
-            const k = `${zl}:${tx}:${ty}`;
-            if (seen.has(k)) continue;
-            seen.add(k);
-            const e = getTile(zl, tx, ty);
-            if (e && !e.loaded && !e.failed) promises.push(e.promise);
-          }
+  function prewarmTiles() {
+    if (!activeTrips.length) return Promise.resolve();
+    var promises = [], seen = {};
+    for (var i = 0; i <= 32; i++) {
+      var c = getTargetCam((i / 32) * schedule.totalDuration);
+      var zInt = clamp(Math.floor(c.zoom), 4, 12);
+      var n = 1 << zInt, cx = Math.floor(c.wx * n), cy = Math.floor(c.wy * n);
+      for (var dy = -1; dy <= 1; dy++) {
+        for (var dx = -1; dx <= 1; dx++) {
+          var k = zInt + ':' + (cx + dx) + ':' + (cy + dy);
+          if (seen[k]) continue; seen[k] = 1;
+          var e = getTile(zInt, cx + dx, cy + dy);
+          if (e && !e.loaded && !e.failed) promises.push(e.promise);
         }
       }
     }
-
-    if (!promises.length) return;
-    let done = 0;
-    const total = promises.length;
-    setStatus(`Loading HD satellite tiles... 0%`);
-    await Promise.race([
-      Promise.all(promises.map(p => p.then(() => {
-        done++;
-        setStatus(`Loading HD satellite tiles... ${Math.round((done / total) * 100)}%`);
-      }))),
-      new Promise(res => setTimeout(res, 7000))
+    if (!promises.length) return Promise.resolve();
+    var done = 0, total = promises.length;
+    setStatus('Loading satellite tiles... 0%');
+    return Promise.race([
+      Promise.all(promises.map(function(p){
+        return p.then(function(){
+          done++;
+          setStatus('Loading satellite tiles... ' + Math.round((done / total) * 100) + '%');
+        });
+      })),
+      new Promise(function(res){ setTimeout(res, 6500); })
     ]);
   }
 
-  // =========================================================
-  // 9. PLAYBACK & TRUE-SPEED 60 FPS RECORDING LOOP
-  // =========================================================
-  let mediaRecorder = null;
-  let recordedChunks = [];
-  let latestVideoUrl = null;
-  let latestVideoBlob = null;
-  let latestVideoExt = 'webm';
-  let recStartMs = 0;
+  // Recording & Playback
+  var mediaRecorder = null, chunks = [], vidUrl = null, vidBlob = null, vidExt = 'webm', recStart = 0;
 
-  function pickMimeType() {
-    const candidates = [
-      { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4' },
-      { mime: 'video/mp4', ext: 'mp4' },
+  function pickMime() {
+    var list = [
       { mime: 'video/webm;codecs=vp9', ext: 'webm' },
       { mime: 'video/webm;codecs=vp8', ext: 'webm' },
+      { mime: 'video/mp4;codecs=avc1.64002A', ext: 'mp4' },
+      { mime: 'video/mp4', ext: 'mp4' },
       { mime: 'video/webm', ext: 'webm' }
     ];
-    for (const c of candidates) {
-      if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) return c;
+    if (window.MediaRecorder) {
+      for (var i = 0; i < list.length; i++) {
+        if (MediaRecorder.isTypeSupported(list[i].mime)) return list[i];
+      }
     }
     return { mime: '', ext: 'webm' };
   }
 
-  function formatMMSS(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  function mmss(s) {
+    var sec = Math.max(0, Math.floor(s));
+    return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60);
   }
 
   function loop(now) {
-    if (!lastFrameTs) lastFrameTs = now;
-    // Always use TRUE real-time elapsed delta so 2x/3x speed stays EXACTLY 2x/3x during recording!
-    const rawDt = clamp((now - lastFrameTs) / 1000, 0.001, 0.08);
-    lastFrameTs = now;
-
+    if (!lastTs) lastTs = now;
+    var rawDt = clamp((now - lastTs) / 1000, 0.001, 0.08);
+    lastTs = now;
     if (isPlaying) {
       animTime += rawDt;
-
       if (animTime >= schedule.totalDuration) {
         animTime = schedule.totalDuration;
         renderFrame(animTime, rawDt, false);
-        updateProgressUI();
+        updateProg();
         isPlaying = false;
-        updateButtons();
-        if (isRecording) stopRecording();
+        updateBtns();
+        if (isRecording && mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
       } else {
         renderFrame(animTime, rawDt, false);
-        updateProgressUI();
+        updateProg();
         if (isRecording) {
-          document.getElementById('recHudLeft').innerHTML = `<span class="rec-dot"></span>REC 60 FPS • ${speedMult}x`;
-          document.getElementById('recHudRight').textContent = formatMMSS((performance.now() - recStartMs) / 1000);
+          document.getElementById('recHudLeft').innerHTML = '<span class="rec-dot"></span>REC 60 FPS &bull; ' + speedMult + 'x';
+          document.getElementById('recHudRight').textContent = mmss((performance.now() - recStart) / 1000);
         }
       }
     } else {
       renderFrame(animTime, rawDt, false);
     }
-
-    // Never drop the rAF loop so subsequent Plays/Recordings always run cleanly
-    rafId = requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
   }
 
-  function startPlayback(fromStart = false) {
-    if (!activeTrips.length) return;
+  function startPlay(fromStart) {
+    if (!activeTrips.length || isBusy) return;
     if (fromStart || animTime >= schedule.totalDuration - 0.05) {
       animTime = 0;
       renderFrame(0, 0.016, true);
     }
     isPlaying = true;
-    lastFrameTs = performance.now();
-    updateButtons();
+    lastTs = performance.now();
+    updateBtns();
   }
 
-  function pausePlayback() {
-    isPlaying = false;
-    updateButtons();
-  }
-
-  async function startRecording() {
-    if (!activeTrips.length || isRecording) return;
+  function startRecord() {
+    if (!activeTrips.length || isRecording || isBusy) return;
     if (!window.MediaRecorder || !canvas.captureStream) {
-      showToast('Is browser mein video recording supported nahi hai. Chrome try karein.');
+      showToast('Browser recording support nahi karta. Chrome use karein.');
       return;
     }
-
-    document.getElementById('recordBtn').disabled = true;
-    await prewarmTiles();
-
-    // Keep current speedMult intact while applying resolution
-    applyResolution(exportRes);
-    animTime = 0;
-    renderFrame(0, 0.016, true);
-
-    const chosen = pickMimeType();
-    latestVideoExt = chosen.ext;
-    recordedChunks = [];
-
-    try {
-      const stream = canvas.captureStream(60);
-      const opts = {
-        videoBitsPerSecond: exportRes === 1080 ? 18_000_000 : 12_000_000
-      };
-      if (chosen.mime) opts.mimeType = chosen.mime;
-
-      mediaRecorder = new MediaRecorder(stream, opts);
-      mediaRecorder.ondataavailable = e => {
-        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-      };
-      mediaRecorder.onstop = () => {
-        isRecording = false;
-        document.getElementById('recHud').classList.remove('show');
-        updateButtons();
-
-        if (!recordedChunks.length) {
-          showToast('Recording khali reh gayi, dobara try karein.');
-          return;
-        }
-        const blobType = chosen.mime || 'video/webm';
-        latestVideoBlob = new Blob(recordedChunks, { type: blobType });
-        if (latestVideoUrl) URL.revokeObjectURL(latestVideoUrl);
-        latestVideoUrl = URL.createObjectURL(latestVideoBlob);
-
-        openVideoModal();
-      };
-
-      isRecording = true;
-      recStartMs = performance.now();
-      document.getElementById('recHudLeft').innerHTML = `<span class="rec-dot"></span>REC 60 FPS • ${speedMult}x`;
-      document.getElementById('recHud').classList.add('show');
-      setStatus(`Recording ${exportRes}p @ 60 FPS (${speedMult}x)...`);
-      mediaRecorder.start(100);
-      startPlayback(true);
-    } catch (err) {
-      console.error(err);
-      isRecording = false;
-      document.getElementById('recHud').classList.remove('show');
-      updateButtons();
-      showToast('Recording error: ' + err.message);
-    }
-  }
-
-  function stopRecording() {
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      mediaRecorder.stop();
-    }
-  }
-
-  // =========================================================
-  // 10. VIDEO READY MODAL & DOWNLOAD / SHARE
-  // =========================================================
-  function openVideoModal() {
-    const vid = document.getElementById('recordedVideo');
-    vid.src = latestVideoUrl;
-    const mb = (latestVideoBlob.size / (1024 * 1024)).toFixed(2);
-    document.getElementById('videoMeta').innerHTML =
-      `<span><b>${exportRes}p</b> • 60 FPS • <b>${speedMult}x</b></span><span>•</span><span><b>${mb} MB</b></span><span>•</span><span><b>.${latestVideoExt.toUpperCase()}</b></span>`;
-    document.getElementById('videoModal').classList.add('show');
-    setStatus('60 FPS video ready!');
-    showToast('Video ready! Ab Download ya Share karein.');
-  }
-
-  document.getElementById('downloadVideoBtn').addEventListener('click', () => {
-    if (!latestVideoUrl) return;
-    const a = document.createElement('a');
-    a.href = latestVideoUrl;
-    a.download = `Map-Recap-${yearFilter === 'ALL' ? 'All' : yearFilter}-${exportRes}p-60fps-${speedMult}x.${latestVideoExt}`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    showToast('Download shuru ho gaya!');
-  });
-
-  document.getElementById('shareVideoBtn').addEventListener('click', async () => {
-    if (!latestVideoBlob) return;
-    const fileName = `Map-Recap-${yearFilter === 'ALL' ? 'All' : yearFilter}-60fps.${latestVideoExt}`;
-    const file = new File([latestVideoBlob], fileName, { type: latestVideoBlob.type });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    isBusy = true; isPlaying = false; updateBtns();
+    prewarmTiles().then(function(){
+      isBusy = false;
+      applyRes(exportRes);
+      animTime = 0; renderFrame(0, 0.016, true);
+      var ch = pickMime(); vidExt = ch.ext; chunks = [];
       try {
-        await navigator.share({ files: [file], title: '2026 Map Recap' });
-        return;
-      } catch (e) {
-        if (e.name === 'AbortError') return;
+        var stream = canvas.captureStream(60);
+        var opts = { videoBitsPerSecond: exportRes === 1080 ? 18000000 : 12000000 };
+        if (ch.mime) opts.mimeType = ch.mime;
+        mediaRecorder = new MediaRecorder(stream, opts);
+        mediaRecorder.ondataavailable = function(e){ if (e.data && e.data.size > 0) chunks.push(e.data); };
+        mediaRecorder.onstop = function(){
+          isRecording = false;
+          document.getElementById('recHud').classList.remove('show');
+          updateBtns();
+          if (!chunks.length) { showToast('Recording khali reh gayi, dobara try karein.'); return; }
+          vidBlob = new Blob(chunks, { type: ch.mime || 'video/webm' });
+          if (vidUrl) URL.revokeObjectURL(vidUrl);
+          vidUrl = URL.createObjectURL(vidBlob);
+          var v = document.getElementById('recordedVideo');
+          v.src = vidUrl;
+          var p = v.play();
+          if (p && p.catch) p.catch(function(){});
+          document.getElementById('videoMeta').innerHTML =
+            '<span><b>' + exportRes + 'p</b> &bull; 60 FPS &bull; <b>' + speedMult + 'x</b></span><span>&bull;</span><span><b>' +
+            (vidBlob.size / 1048576).toFixed(2) + ' MB</b></span><span>&bull;</span><span><b>.' + vidExt.toUpperCase() + '</b></span>';
+          document.getElementById('videoModal').classList.add('show');
+          setStatus('60 FPS video ready!');
+        };
+        isRecording = true; recStart = performance.now();
+        document.getElementById('recHud').classList.add('show');
+        setStatus('Recording ' + exportRes + 'p @ 60 FPS (' + speedMult + 'x)...');
+        mediaRecorder.start(100);
+        startPlay(true);
+      } catch (err) {
+        isRecording = false; document.getElementById('recHud').classList.remove('show'); updateBtns();
+        showToast('Recording error: ' + err.message);
       }
-    }
-    showToast('Share unavailable — Download button use karein.');
-  });
-
-  document.getElementById('openVideoBtn').addEventListener('click', () => {
-    if (latestVideoUrl) window.open(latestVideoUrl, '_blank');
-  });
-
-  document.getElementById('closeVideoModal').addEventListener('click', () => {
-    document.getElementById('videoModal').classList.remove('show');
-  });
-
-  // =========================================================
-  // 11. FILTERING, UI SYNC & FILE UPLOAD
-  // =========================================================
-  function updateSpeedLabels() {
-    const est = activeTrips.length ? Math.round(schedule.totalDuration) : 0;
-    document.getElementById('speedEstLabel').textContent = est ? `~${est}s video` : '~0s';
-    updateButtons();
-  }
-
-  function applyFilters(resetView = true) {
-    activeTrips = allTrips.filter(t => {
-      if (!t.enabled) return false;
-      if (yearFilter !== 'ALL' && t.year !== yearFilter) return false;
-      if (t.km < minDistKm) return false;
-      return true;
     });
-
-    schedule = buildSchedule(activeTrips, canvas.width, canvas.height);
-
-    const totalKm = activeTrips.reduce((s, t) => s + t.km, 0);
-    const placeSet = new Set();
-    activeTrips.forEach(t => { placeSet.add(t.fromName); placeSet.add(t.toName); });
-
-    document.getElementById('statTrips').textContent = activeTrips.length;
-    document.getElementById('statKm').textContent = `${formatKm(totalKm)} km`;
-    document.getElementById('statPlaces').textContent = placeSet.size;
-    document.getElementById('manageTripsBtn').textContent = `Manage Trips (${allTrips.length})`;
-
-    const hasTrips = activeTrips.length > 0;
-    document.getElementById('emptyOverlay').classList.toggle('hidden', allTrips.length > 0);
-
-    if (resetView) {
-      isPlaying = false;
-      animTime = 0;
-      renderFrame(0, 0.016, true);
-      updateProgressUI();
-    }
-
-    if (!allTrips.length) {
-      setStatus('Waiting for Timeline.json...');
-    } else if (!hasTrips) {
-      setStatus(`No trips match (${yearFilter}, ${minDistKm}+ km) — filter adjust karein`);
-    } else {
-      setStatus(`Ready • ${activeTrips.length} trips (${formatKm(totalKm)} km)`);
-    }
-
-    updateSpeedLabels();
   }
 
-  function updateButtons() {
-    const hasActive = activeTrips.length > 0;
-    const playBtn = document.getElementById('playBtn');
-    playBtn.disabled = !hasActive || isRecording;
-    playBtn.textContent = isPlaying ? 'Pause' : 'Play Recap';
-    document.getElementById('replayBtn').disabled = !hasActive || isRecording;
-    document.getElementById('recordBtn').disabled = !hasActive || isRecording;
-    document.getElementById('recordBtn').textContent = isRecording
-      ? `Recording 60 FPS (${speedMult}x)...`
-      : `Record 60 FPS Video (${speedMult}x)`;
-    document.getElementById('manageTripsBtn').disabled = allTrips.length === 0 || isRecording;
+  // UI Helpers
+  function setStatus(m){ document.getElementById('statusText').textContent = m; }
+  function updateProg(){
+    var pct = schedule.totalDuration > 0 ? clamp((animTime / schedule.totalDuration) * 100, 0, 100) : 0;
+    document.getElementById('progFill').style.width = pct.toFixed(1) + '%';
+    document.getElementById('progressPct').textContent = Math.round(pct) + '%';
   }
-
-  function updateProgressUI() {
-    const pct = schedule.totalDuration > 0 ? clamp((animTime / schedule.totalDuration) * 100, 0, 100) : 0;
-    document.getElementById('progFill').style.width = `${pct.toFixed(1)}%`;
-    document.getElementById('progressPct').textContent = `${Math.round(pct)}%`;
+  var toastT = null;
+  function showToast(m){
+    var el = document.getElementById('toast');
+    el.textContent = m; el.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ el.classList.remove('show'); }, 2600);
   }
-
-  function setStatus(msg) {
-    document.getElementById('statusText').textContent = msg;
+  function updateBtns() {
+    var has = activeTrips.length > 0, lock = isRecording || isBusy;
+    var pb = document.getElementById('playBtn');
+    pb.disabled = !has || lock; pb.textContent = isPlaying ? 'Pause' : 'Play Recap';
+    document.getElementById('replayBtn').disabled = !has || lock;
+    document.getElementById('recordBtn').disabled = !has || lock;
+    document.getElementById('recordBtn').textContent = isBusy
+      ? 'Preparing Tiles...'
+      : (isRecording ? 'Recording 60 FPS (' + speedMult + 'x)...' : 'Record 60 FPS Video (' + speedMult + 'x)');
+    document.getElementById('manageTripsBtn').disabled = allTrips.length === 0 || lock;
+    document.getElementById('speedEstLabel').textContent = has ? '~' + Math.round(schedule.totalDuration) + 's video' : '~0s';
   }
-
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
-  }
-
-  function applyResolution(res) {
-    exportRes = Number(res);
+  function applyRes(r) {
+    exportRes = Number(r);
     canvas.width = exportRes === 1080 ? 1080 : 720;
     canvas.height = exportRes === 1080 ? 1920 : 1280;
     schedule = buildSchedule(activeTrips, canvas.width, canvas.height);
     renderFrame(animTime, 0.016, true);
   }
-
-  async function handleFile(file) {
-    if (!file) return;
-    try {
-      setStatus('Parsing Timeline JSON...');
-      const text = await file.text();
-      const json = JSON.parse(text);
-      const parsed = parseTimelineJson(json);
-
-      if (!parsed.length) {
-        showToast('Is JSON mein koi valid travel segments nahi mile.');
-        setStatus('No travel trips found in JSON');
-        return;
-      }
-
-      allTrips = parsed;
-      document.getElementById('fileName').textContent = `${file.name} (${parsed.length} trips)`;
-      document.getElementById('fileStatus').classList.add('show');
-
-      const has2026 = allTrips.some(t => t.year === '2026');
-      if (!has2026) {
-        yearFilter = 'ALL';
-        syncChipActive('#yearChips', 'data-year', 'ALL');
-      }
-
-      applyFilters(true);
-      showToast(`${parsed.length} trips load ho gaye!`);
-      prewarmTiles().then(() => setStatus(`Ready • ${activeTrips.length} trips`));
-    } catch (e) {
-      console.error(e);
-      showToast('Invalid JSON file. Sahi Timeline.json upload karein.');
-      setStatus('JSON parse error');
-    }
-  }
-
-  function syncChipActive(selector, attr, value) {
-    document.querySelectorAll(`${selector} .chip`).forEach(c => {
-      c.classList.toggle('active', c.getAttribute(attr) === String(value));
+  function syncChips(sel, attr, val) {
+    forEachEl(sel + ' .chip', function(el){
+      el.classList.toggle('active', el.getAttribute(attr) === String(val));
     });
   }
+  function applyFilters(reset) {
+    activeTrips = allTrips.filter(function(t){
+      if (!t.enabled) return false;
+      if (yearFilter !== 'ALL' && t.year !== yearFilter) return false;
+      if (t.km < minDistKm) return false;
+      return true;
+    });
+    schedule = buildSchedule(activeTrips, canvas.width, canvas.height);
+    var tot = 0, ps = {};
+    for (var i = 0; i < activeTrips.length; i++) {
+      tot += activeTrips[i].km;
+      ps[activeTrips[i].fromName] = 1;
+      ps[activeTrips[i].toName] = 1;
+    }
+    document.getElementById('statTrips').textContent = activeTrips.length;
+    document.getElementById('statKm').textContent = fmtKm(tot) + ' km';
+    document.getElementById('statPlaces').textContent = Object.keys(ps).length;
+    document.getElementById('manageTripsBtn').textContent = 'Manage Trips (' + allTrips.length + ')';
+    document.getElementById('emptyOverlay').classList.toggle('hidden', allTrips.length > 0);
+    if (reset) { isPlaying = false; animTime = 0; renderFrame(0, 0.016, true); updateProg(); }
+    setStatus(!allTrips.length
+      ? 'Waiting for Timeline.json...'
+      : (!activeTrips.length ? 'No matching trips - filter adjust karein' : 'Ready • ' + activeTrips.length + ' trips (' + fmtKm(tot) + ' km)'));
+    updateBtns();
+  }
 
-  // =========================================================
-  // 12. EVENT LISTENERS
-  // =========================================================
-  const jsonInput = document.getElementById('jsonInput');
-  const dropZone = document.getElementById('dropZone');
+  function handleFile(file) {
+    if (!file) return;
+    setStatus('Parsing Timeline JSON...');
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var parsed = parseTimeline(JSON.parse(reader.result));
+        if (!parsed.length) { showToast('Is JSON mein valid travel trips nahi mile.'); setStatus('No trips found'); return; }
+        allTrips = parsed;
+        document.getElementById('fileName').textContent = file.name + ' (' + parsed.length + ' trips)';
+        document.getElementById('fileStatus').classList.add('show');
+        var has26 = allTrips.some(function(t){ return t.year === '2026'; });
+        if (!has26) { yearFilter = 'ALL'; syncChips('#yearChips', 'data-year', 'ALL'); }
+        applyFilters(true);
+        showToast(parsed.length + ' trips load ho gaye!');
+        prewarmTiles().then(function(){ setStatus('Ready • ' + activeTrips.length + ' trips'); });
+      } catch (e) {
+        showToast('Invalid JSON file.');
+        setStatus('JSON parse error');
+      }
+    };
+    reader.readAsText(file);
+  }
 
-  jsonInput.addEventListener('change', e => {
+  // Events
+  var jsonInput = document.getElementById('jsonInput'), dz = document.getElementById('dropZone');
+  jsonInput.addEventListener('change', function(e){
     if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
     jsonInput.value = '';
   });
-
-  document.getElementById('stageUploadBtn').addEventListener('click', () => jsonInput.click());
-
-  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
-  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
-  dropZone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropZone.classList.remove('drag');
+  document.getElementById('stageUploadBtn').addEventListener('click', function(){ jsonInput.click(); });
+  dz.addEventListener('dragover', function(e){ e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', function(){ dz.classList.remove('drag'); });
+  dz.addEventListener('drop', function(e){
+    e.preventDefault(); dz.classList.remove('drag');
     if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
   });
 
-  document.getElementById('clearFileBtn').addEventListener('click', () => {
-    if (isRecording) stopRecording();
-    isPlaying = false;
-    allTrips = [];
-    activeTrips = [];
+  document.getElementById('clearFileBtn').addEventListener('click', function(){
+    if (isRecording || isBusy) return;
+    isPlaying = false; allTrips = []; activeTrips = [];
     document.getElementById('fileStatus').classList.remove('show');
-    applyFilters(true);
-    showToast('Trips clear ho gaye.');
+    applyFilters(true); showToast('Trips clear ho gaye.');
   });
 
-  document.querySelectorAll('#yearChips .chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (isRecording) return;
-      yearFilter = btn.dataset.year;
-      syncChipActive('#yearChips', 'data-year', yearFilter);
+  forEachEl('#yearChips .chip', function(b){
+    b.addEventListener('click', function(){
+      if (isRecording || isBusy) return;
+      yearFilter = b.getAttribute('data-year');
+      syncChips('#yearChips', 'data-year', yearFilter);
       applyFilters(true);
     });
   });
 
-  const distSlider = document.getElementById('distSlider');
-  function setMinDist(val) {
-    if (isRecording) return;
-    minDistKm = Number(val);
-    distSlider.value = minDistKm;
-    document.getElementById('minDistLabel').textContent = `${minDistKm} km`;
-    document.getElementById('distSliderVal').textContent = `${minDistKm} km`;
-    syncChipActive('#distChips', 'data-dist', minDistKm);
+  var distSlider = document.getElementById('distSlider');
+  function setDist(v){
+    if (isRecording || isBusy) return;
+    minDistKm = Number(v); distSlider.value = minDistKm;
+    document.getElementById('minDistLabel').textContent = minDistKm + ' km';
+    document.getElementById('distSliderVal').textContent = minDistKm + ' km';
+    syncChips('#distChips', 'data-dist', minDistKm);
     applyFilters(true);
   }
-
-  document.querySelectorAll('#distChips .chip').forEach(btn => {
-    btn.addEventListener('click', () => setMinDist(btn.dataset.dist));
+  forEachEl('#distChips .chip', function(b){
+    b.addEventListener('click', function(){ setDist(b.getAttribute('data-dist')); });
   });
-  distSlider.addEventListener('input', e => setMinDist(e.target.value));
+  distSlider.addEventListener('input', function(e){ setDist(e.target.value); });
 
-  // Speed can be adjusted before playback, during playback, AND even live during recording!
-  document.querySelectorAll('#speedChips .chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const oldTotal = schedule.totalDuration || 1;
-      const ratio = clamp(animTime / oldTotal, 0, 1);
-      speedMult = Number(btn.dataset.speed);
-      syncChipActive('#speedChips', 'data-speed', speedMult);
+  forEachEl('#speedChips .chip', function(b){
+    b.addEventListener('click', function(){
+      var ratio = schedule.totalDuration > 0 ? clamp(animTime / schedule.totalDuration, 0, 1) : 0;
+      speedMult = Number(b.getAttribute('data-speed'));
+      syncChips('#speedChips', 'data-speed', speedMult);
       schedule = buildSchedule(activeTrips, canvas.width, canvas.height);
       animTime = ratio * schedule.totalDuration;
-      updateProgressUI();
-      updateSpeedLabels();
-      showToast(`Speed set to ${speedMult}x`);
+      updateProg(); updateBtns();
+      showToast('Speed: ' + speedMult + 'x');
     });
   });
 
-  document.querySelectorAll('#resChips .chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (isRecording) return;
-      syncChipActive('#resChips', 'data-res', btn.dataset.res);
-      applyResolution(btn.dataset.res);
+  forEachEl('#resChips .chip', function(b){
+    b.addEventListener('click', function(){
+      if (isRecording || isBusy) return;
+      var r = b.getAttribute('data-res');
+      syncChips('#resChips', 'data-res', r);
+      applyRes(r);
     });
   });
 
-  document.querySelectorAll('#styleChips .chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      mapStyle = btn.dataset.style;
-      syncChipActive('#styleChips', 'data-style', mapStyle);
+  forEachEl('#styleChips .chip', function(b){
+    b.addEventListener('click', function(){
+      mapStyle = b.getAttribute('data-style');
+      syncChips('#styleChips', 'data-style', mapStyle);
       renderFrame(animTime, 0.016, false);
     });
   });
 
-  document.getElementById('playBtn').addEventListener('click', () => {
-    if (isPlaying) pausePlayback();
-    else startPlayback(false);
+  document.getElementById('playBtn').addEventListener('click', function(){
+    if (isPlaying) { isPlaying = false; updateBtns(); } else startPlay(false);
+  });
+  document.getElementById('replayBtn').addEventListener('click', function(){ startPlay(true); });
+  document.getElementById('recordBtn').addEventListener('click', startRecord);
+
+  document.getElementById('downloadVideoBtn').addEventListener('click', function(){
+    if (!vidUrl) return;
+    var a = document.createElement('a'); a.href = vidUrl;
+    a.download = 'Map-Recap-' + (yearFilter === 'ALL' ? 'All' : yearFilter) + '-' + exportRes + 'p-60fps-' + speedMult + 'x.' + vidExt;
+    document.body.appendChild(a); a.click(); a.remove();
   });
 
-  document.getElementById('replayBtn').addEventListener('click', () => startPlayback(true));
-  document.getElementById('recordBtn').addEventListener('click', () => startRecording());
+  document.getElementById('shareVideoBtn').addEventListener('click', function(){
+    if (!vidBlob || !navigator.share) { showToast('Download button use karein.'); return; }
+    var f = new File([vidBlob], 'Map-Recap-60fps.' + vidExt, { type: vidBlob.type });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: '2026 Map Recap' }).catch(function(){});
+    } else {
+      showToast('Share unavailable - Download button use karein.');
+    }
+  });
 
-  function renderTripsList() {
-    const list = document.getElementById('tripsList');
-    document.getElementById('tripsModalTitle').textContent = `Uploaded Trips (${allTrips.length})`;
+  document.getElementById('openVideoBtn').addEventListener('click', function(){
+    if (vidUrl) window.open(vidUrl, '_blank');
+  });
+
+  document.getElementById('closeVideoModal').addEventListener('click', function(){
+    var v = document.getElementById('recordedVideo');
+    v.pause();
+    document.getElementById('videoModal').classList.remove('show');
+  });
+
+  function renderList(){
+    var list = document.getElementById('tripsList');
+    document.getElementById('tripsModalTitle').textContent = 'Uploaded Trips (' + allTrips.length + ')';
     list.innerHTML = '';
-    allTrips.forEach((tr, idx) => {
-      const row = document.createElement('div');
-      row.className = 'trip-item';
-      row.innerHTML = `
-        <input type="checkbox" ${tr.enabled ? 'checked' : ''} />
-        <div>
-          <div class="trip-title">${idx + 1}. ${tr.fromName} → ${tr.toName}</div>
-          <div class="trip-meta">${tr.km} km • ${tr.year} • ${tr.fromCountry}/${tr.toCountry}</div>
-        </div>
-        <button class="trip-del" type="button">Delete</button>
-      `;
-      row.querySelector('input').addEventListener('change', e => {
-        tr.enabled = e.target.checked;
-        applyFilters(true);
-      });
-      row.querySelector('.trip-del').addEventListener('click', () => {
-        allTrips = allTrips.filter(x => x.id !== tr.id);
-        renderTripsList();
-        applyFilters(true);
-      });
-      list.appendChild(row);
-    });
+    for (var idx = 0; idx < allTrips.length; idx++) {
+      (function(tr, i){
+        var row = document.createElement('div'); row.className = 'trip-row';
+        row.innerHTML = '<input type="checkbox" ' + (tr.enabled ? 'checked' : '') + ' /><div><div class="trip-t">' + (i + 1) + '. ' + tr.fromName + ' &rarr; ' + tr.toName + '</div><div class="trip-m">' + tr.km + ' km &bull; ' + tr.year + '</div></div><button class="trip-del" type="button">Delete</button>';
+        row.querySelector('input').addEventListener('change', function(e){ tr.enabled = e.target.checked; applyFilters(true); });
+        row.querySelector('.trip-del').addEventListener('click', function(){
+          allTrips = allTrips.filter(function(x){ return x.id !== tr.id; });
+          renderList(); applyFilters(true);
+        });
+        list.appendChild(row);
+      })(allTrips[idx], idx);
+    }
   }
 
-  document.getElementById('manageTripsBtn').addEventListener('click', () => {
-    renderTripsList();
+  document.getElementById('manageTripsBtn').addEventListener('click', function(){
+    renderList();
     document.getElementById('tripsModal').classList.add('show');
   });
-
-  document.getElementById('closeTripsModal').addEventListener('click', () => {
+  document.getElementById('closeTripsModal').addEventListener('click', function(){
     document.getElementById('tripsModal').classList.remove('show');
   });
 
   renderFrame(0, 0.016, true);
-  rafId = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
