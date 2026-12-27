@@ -150,12 +150,27 @@
     justify-content: center;
     gap: 6px;
   }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
   .btn-pri { background: linear-gradient(135deg, #4f8cff, #7c3aed); }
   .btn-rec { background: linear-gradient(135deg, #ef4444, #db2777); }
   .btn-sec { background: var(--s2); border: 1px solid var(--bd); color: var(--tx); }
   .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+
+  /* Stage & Top Quick Controls */
   .stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .quick-bar {
+    width: 100%;
+    max-width: 400px;
+    background: var(--s1);
+    border: 1px solid var(--bd);
+    border-radius: 16px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quick-row { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 8px; }
   .phone {
     position: relative;
     width: 100%;
@@ -171,7 +186,7 @@
   .empty {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle, rgba(7, 10, 18, 0.4), rgba(7, 10, 18, 0.82));
+    background: radial-gradient(circle, rgba(7, 10, 18, 0.4), rgba(7, 10, 18, 0.84));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -194,41 +209,31 @@
     justify-content: space-between;
     padding: 7px 12px;
     border-radius: 999px;
-    background: rgba(10, 12, 20, 0.8);
+    background: rgba(10, 12, 20, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.14);
     font-size: 12px;
     font-weight: 700;
     z-index: 6;
   }
   .rec-hud.show { display: flex; }
+  .rec-left { display: inline-flex; align-items: center; gap: 6px; }
   .rec-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: #ef4444;
     display: inline-block;
-    margin-right: 6px;
     animation: blink 1s infinite;
   }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-  .prog-box {
-    width: 100%;
-    max-width: 400px;
-    background: var(--s1);
-    border: 1px solid var(--bd);
-    border-radius: 14px;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
   .prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--mu); font-weight: 600; }
   .prog-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
   .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4f8cff, #a855f7, #ec4899); }
+
   .modal-bg {
     position: fixed;
     inset: 0;
-    background: rgba(4, 6, 12, 0.8);
+    background: rgba(4, 6, 12, 0.82);
     display: none;
     align-items: center;
     justify-content: center;
@@ -314,13 +319,14 @@
 <body>
 <div class="err-banner" id="errBanner"></div>
 <div class="app">
+  <!-- SETTINGS PANEL -->
   <aside class="panel">
     <div class="brand">
       <div class="brand-l">
         <div class="logo">M</div>
-        <div><h1>Map Recap Studio</h1><p>Clean 9:16 &bull; 60 FPS &bull; Smart Zoom</p></div>
+        <div><h1>Map Recap Studio</h1><p>Clean 9:16 &bull; Lag-Free Export</p></div>
       </div>
-      <span class="badge">60 FPS</span>
+      <span class="badge" id="fpsBadge">60 FPS</span>
     </div>
 
     <label class="upload-box" id="dropZone">
@@ -338,6 +344,17 @@
       <div class="stat"><div class="stat-v" id="statTrips">0</div><div class="stat-l">Trips</div></div>
       <div class="stat"><div class="stat-v" id="statKm">0 km</div><div class="stat-l">Distance</div></div>
       <div class="stat"><div class="stat-v" id="statPlaces">0</div><div class="stat-l">Places</div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-l"><span>Speed (Play &amp; Record)</span><span id="speedEstLabel">~0s</span></div>
+      <div class="chips" id="speedChips">
+        <button class="chip" data-speed="0.75" type="button">0.75x</button>
+        <button class="chip" data-speed="1" type="button">1x</button>
+        <button class="chip active" data-speed="1.5" type="button">1.5x</button>
+        <button class="chip" data-speed="2" type="button">2x</button>
+        <button class="chip" data-speed="3" type="button">3x</button>
+      </div>
     </div>
 
     <div class="sec">
@@ -364,21 +381,14 @@
     </div>
 
     <div class="sec">
-      <div class="sec-l"><span>Speed (Play &amp; Record)</span><span id="speedEstLabel">~0s</span></div>
-      <div class="chips" id="speedChips">
-        <button class="chip" data-speed="0.75" type="button">0.75x</button>
-        <button class="chip" data-speed="1" type="button">1x</button>
-        <button class="chip active" data-speed="1.5" type="button">1.5x</button>
-        <button class="chip" data-speed="2" type="button">2x</button>
-        <button class="chip" data-speed="3" type="button">3x</button>
-      </div>
-    </div>
-
-    <div class="sec">
-      <div class="sec-l"><span>Quality &amp; Map Style</span></div>
+      <div class="sec-l"><span>Quality, FPS &amp; Style</span></div>
       <div class="chips" id="resChips">
-        <button class="chip active" data-res="720" type="button">720p 60fps</button>
-        <button class="chip" data-res="1080" type="button">1080p 60fps</button>
+        <button class="chip active" data-res="720" type="button">720p</button>
+        <button class="chip" data-res="1080" type="button">1080p</button>
+      </div>
+      <div class="chips" id="fpsChips">
+        <button class="chip active" data-fps="60" type="button">60 FPS</button>
+        <button class="chip" data-fps="30" type="button">30 FPS (Lite)</button>
       </div>
       <div class="chips" id="styleChips">
         <button class="chip active" data-style="satellite" type="button">Satellite</button>
@@ -386,33 +396,34 @@
       </div>
     </div>
 
-    <div class="btns">
-      <div class="btn-row">
+    <button class="btn btn-sec" id="manageTripsBtn" type="button" disabled>Manage Trips (0)</button>
+  </aside>
+
+  <!-- STAGE + TOP ACTION BAR (IMMEDIATELY AT START!) -->
+  <main class="stage-wrap">
+    <!-- Play / Replay / Record right at the top -->
+    <div class="quick-bar">
+      <div class="quick-row">
         <button class="btn btn-pri" id="playBtn" type="button" disabled>Play Recap</button>
         <button class="btn btn-sec" id="replayBtn" type="button" disabled>Replay</button>
       </div>
       <button class="btn btn-rec" id="recordBtn" type="button" disabled>Record 60 FPS Video (1.5x)</button>
-      <button class="btn btn-sec" id="manageTripsBtn" type="button" disabled>Manage Trips (0)</button>
+      <div class="prog-meta"><span id="statusText">Waiting for Timeline.json...</span><span id="progressPct">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
     </div>
-  </aside>
 
-  <main class="stage-wrap">
     <div class="phone">
       <canvas id="mapCanvas" width="720" height="1280"></canvas>
       <div class="rec-hud" id="recHud">
-        <span id="recHudLeft"><span class="rec-dot"></span>REC 60 FPS</span>
+        <span class="rec-left"><span class="rec-dot"></span><span id="recInfoTxt">REC 60 FPS</span></span>
         <span id="recHudRight">00:00</span>
       </div>
       <div class="empty" id="emptyOverlay">
         <div style="font-size:34px">&#x1F5FA;&#xFE0F;</div>
         <h2>Timeline JSON Upload Karein</h2>
-        <p>Koi trip preloaded nahi hai. Apni <b>Timeline.json</b> upload karein aur 60 FPS map recap banayein.</p>
+        <p>Koi trip preloaded nahi hai. Apni <b>Timeline.json</b> upload karein aur smooth 60 FPS recap video banayein.</p>
         <button class="btn btn-pri" id="stageUploadBtn" type="button">Select JSON File</button>
       </div>
-    </div>
-    <div class="prog-box">
-      <div class="prog-meta"><span id="statusText">Waiting for Timeline.json...</span><span id="progressPct">0%</span></div>
-      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
     </div>
   </main>
 </div>
@@ -426,7 +437,7 @@
 
 <div class="modal-bg" id="videoModal">
   <div class="modal">
-    <div class="modal-hd"><h3>Video Ready (60 FPS)</h3><button class="close-btn" id="closeVideoModal" type="button">&times;</button></div>
+    <div class="modal-hd"><h3>Video Ready</h3><button class="close-btn" id="closeVideoModal" type="button">&times;</button></div>
     <div class="modal-bd">
       <video id="recordedVideo" class="vid-prev" controls playsinline loop muted></video>
       <div class="vid-meta" id="videoMeta"></div>
@@ -576,17 +587,17 @@ window.onerror = function(msg, src, line) {
       if (havKm(last.lat, last.lng, end.lat, end.lng) > 3) pts.push({ lat: end.lat, lng: end.lng });
     } else {
       var sign = idx % 2 === 0 ? 1 : -1;
-      for (var i = 0; i <= 24; i++) {
-        var t = i / 24, bend = Math.sin(t * Math.PI) * 0.08 * sign;
+      for (var i = 0; i <= 20; i++) {
+        var t = i / 20, bend = Math.sin(t * Math.PI) * 0.08 * sign;
         pts.push({
           lat: start.lat + (end.lat - start.lat) * t + bend * (end.lng - start.lng) * 0.4,
           lng: start.lng + (end.lng - start.lng) * t - bend * (end.lat - start.lat) * 0.4
         });
       }
     }
-    var dense = [], segs = pts.length - 1;
-    for (var m = 0; m <= 64; m++) {
-      var f = (m / 64) * segs, s = Math.min(Math.floor(f), segs - 1), lt = f - s;
+    var dense = [], segs = pts.length - 1, total = 44;
+    for (var m = 0; m <= total; m++) {
+      var f = (m / total) * segs, s = Math.min(Math.floor(f), segs - 1), lt = f - s;
       var la = lerp(pts[s].lat, pts[s + 1].lat, lt), ln = lerp(pts[s].lng, pts[s + 1].lng, lt);
       var w = toWorld(la, ln);
       dense.push({ lat: la, lng: ln, wx: w.x, wy: w.y });
@@ -690,9 +701,13 @@ window.onerror = function(msg, src, line) {
     return trips;
   }
 
-  // Tile Engine
+  // Tile Engine (Bounded cache + idle-safe redraw trigger)
   var tileCache = {};
+  var tileKeys = [];
+  var MAX_TILES = 360;
   var mapStyle = 'satellite';
+  var needsRedraw = true;
+
   function tileUrl(z, x, y) {
     var n = 1 << z, wx = ((x % n) + n) % n;
     if (mapStyle === 'dark') {
@@ -700,21 +715,52 @@ window.onerror = function(msg, src, line) {
     }
     return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + wx;
   }
+
   function getTile(z, x, y) {
     var n = 1 << z;
     if (y < 0 || y >= n) return null;
     var wx = ((x % n) + n) % n, key = mapStyle + ':' + z + ':' + wx + ':' + y;
     if (tileCache[key]) return tileCache[key];
+
+    if (tileKeys.length >= MAX_TILES) {
+      var oldKey = tileKeys.shift();
+      delete tileCache[oldKey];
+    }
+
     var img = new Image();
     img.crossOrigin = 'anonymous';
     var entry = { img: img, loaded: false, failed: false, promise: null };
     entry.promise = new Promise(function(res){
-      img.onload = function(){ entry.loaded = true; res(entry); };
+      img.onload = function(){ entry.loaded = true; needsRedraw = true; res(entry); };
       img.onerror = function(){ entry.failed = true; res(entry); };
     });
     img.src = tileUrl(z, wx, y);
     tileCache[key] = entry;
+    tileKeys.push(key);
     return entry;
+  }
+
+  // Cached vignette & text width measurements (zero per-frame alloc)
+  var cachedVig = null, cachedVigW = 0, cachedVigH = 0;
+  var textWidthCache = {};
+
+  function getVignette(ctx, W, H) {
+    if (!cachedVig || cachedVigW !== W || cachedVigH !== H) {
+      cachedVig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.75);
+      cachedVig.addColorStop(0, 'rgba(0,0,0,0)');
+      cachedVig.addColorStop(1, 'rgba(3,6,14,0.4)');
+      cachedVigW = W; cachedVigH = H;
+    }
+    return cachedVig;
+  }
+
+  function getTextW(ctx, font, text) {
+    var k = font + '|' + text;
+    if (textWidthCache[k] !== undefined) return textWidthCache[k];
+    ctx.font = font;
+    var w = ctx.measureText(text).width;
+    textWidthCache[k] = w;
+    return w;
   }
 
   function drawMap(ctx, W, H, wx, wy, zoom) {
@@ -727,7 +773,8 @@ window.onerror = function(msg, src, line) {
     ctx.imageSmoothingEnabled = true;
     for (var ty = y0; ty <= y1; ty++) {
       for (var tx = x0; tx <= x1; tx++) {
-        var dx = W / 2 + (tx - cx) * tPx, dy = H / 2 + (ty - cy) * tPx, dw = Math.ceil(tPx) + 0.7, dh = Math.ceil(tPx) + 0.7;
+        var dx = W / 2 + (tx - cx) * tPx, dy = H / 2 + (ty - cy) * tPx;
+        var dw = Math.ceil(tPx) + 0.7, dh = Math.ceil(tPx) + 0.7;
         var e = getTile(zInt, tx, ty);
         if (e && e.loaded) {
           ctx.drawImage(e.img, dx, dy, dw, dh);
@@ -744,10 +791,7 @@ window.onerror = function(msg, src, line) {
         }
       }
     }
-    var vig = ctx.createRadialGradient(W/2, H/2, Math.min(W, H)*0.28, W/2, H/2, Math.max(W, H)*0.75);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(3,6,14,0.4)');
-    ctx.fillStyle = vig;
+    ctx.fillStyle = getVignette(ctx, W, H);
     ctx.fillRect(0, 0, W, H);
   }
 
@@ -792,15 +836,15 @@ window.onerror = function(msg, src, line) {
     ctx.restore();
   }
 
-  // State
+  // State (Opaque canvas context for faster compositing!)
   var canvas = document.getElementById('mapCanvas');
-  var ctx = canvas.getContext('2d');
+  var ctx = canvas.getContext('2d', { alpha: false });
   var allTrips = [], activeTrips = [];
-  var yearFilter = '2026', minDistKm = 0, speedMult = 1.5, exportRes = 720;
+  var yearFilter = '2026', minDistKm = 0, speedMult = 1.5, exportRes = 720, targetFps = 60;
   var DEF_W = toWorld(26.8, 81.2);
   var cam = { wx: DEF_W.x, wy: DEF_W.y, zoom: 5.8 };
   var isPlaying = false, isRecording = false, isBusy = false;
-  var animTime = 0, lastTs = 0;
+  var animTime = 0, lastTs = 0, lastDomUpdate = 0, lastSecStr = '';
 
   var INTRO_SEC = 0.85, FINALE_ZOOM_SEC = 2.0, FINALE_HOLD_SEC = 2.8;
 
@@ -825,11 +869,15 @@ window.onerror = function(msg, src, line) {
 
   function buildSchedule(trips, W, H) {
     if (!trips.length) {
-      return { items: [], finaleStart: 0, finaleZoomEnd: 0, totalDuration: 0, overviewCam: { wx: DEF_W.x, wy: DEF_W.y, zoom: 5.8 }, firstStartZoom: 9.0 };
+      return { items: [], finaleStart: 0, finaleZoomEnd: 0, totalDuration: 0, overviewCam: { wx: DEF_W.x, wy: DEF_W.y, zoom: 5.8 }, firstStartZoom: 9.0, summary: { km: 0, places: 0, countries: [] } };
     }
-    var allPts = [];
+    var allPts = [], totKm = 0, uP = {}, uC = {};
     for (var k = 0; k < trips.length; k++) {
-      allPts.push(trips[k].points[0], trips[k].points[trips[k].points.length - 1]);
+      var tk = trips[k];
+      allPts.push(tk.points[0], tk.points[tk.points.length - 1]);
+      totKm += tk.km;
+      uP[tk.fromName] = 1; uP[tk.toName] = 1;
+      uC[tk.fromCountry] = 1; uC[tk.toCountry] = 1;
     }
     var ov = fitCam(allPts, W, H, 0.68, 4.5, 8.6);
     var ovCam = { wx: ov.wx, wy: ov.wy + (H * 0.085) / (TILE * Math.pow(2, ov.zoom)), zoom: ov.zoom };
@@ -857,7 +905,12 @@ window.onerror = function(msg, src, line) {
       prevZ = endZ; t += drawDur + holdDur;
     }
     var fStart = t, fEnd = t + FINALE_ZOOM_SEC / Math.min(speedMult, 1.8);
-    return { items: items, finaleStart: fStart, finaleZoomEnd: fEnd, totalDuration: fEnd + FINALE_HOLD_SEC / Math.min(speedMult, 1.5), overviewCam: ovCam, firstStartZoom: firstZ };
+    return {
+      items: items, finaleStart: fStart, finaleZoomEnd: fEnd,
+      totalDuration: fEnd + FINALE_HOLD_SEC / Math.min(speedMult, 1.5),
+      overviewCam: ovCam, firstStartZoom: firstZ,
+      summary: { km: totKm, places: Object.keys(uP).length, countries: Object.keys(uC) }
+    };
   }
 
   var schedule = buildSchedule([], canvas.width, canvas.height);
@@ -910,20 +963,12 @@ window.onerror = function(msg, src, line) {
     }
 
     var inFin = t >= schedule.finaleStart;
-    var traceRoute = function(pts, mI, mF, color) {
-      ctx.beginPath();
-      for (var j = 0; j <= mI; j++) {
-        var sp = toScreen(pts[j].wx, pts[j].wy, W, H, cam);
-        if (j === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
-      }
-      if (mI < pts.length - 1) {
-        var fr = mF - mI;
-        var sp2 = toScreen(lerp(pts[mI].wx, pts[mI + 1].wx, fr), lerp(pts[mI].wy, pts[mI + 1].wy, fr), W, H, cam);
-        ctx.lineTo(sp2.x, sp2.y);
-        headDot = { x: sp2.x, y: sp2.y, color: color };
-      }
-    };
+    var wp = TILE * Math.pow(2, cam.zoom), halfW = W / 2, halfH = H / 2;
 
+    // Draw routes: build path ONCE per trip, stroke 3x (3x faster than rebuilding path!)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     for (var i = 0; i < schedule.items.length; i++) {
       var it = schedule.items[i];
       if (t < it.start) break;
@@ -934,61 +979,107 @@ window.onerror = function(msg, src, line) {
       var u = done ? 1 : easeSine(clamp((t - it.start) / it.drawDur, 0, 1));
       var mF = u * (pts.length - 1), mI = Math.floor(mF), isCur = t >= it.start && t <= it.end;
 
-      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      traceRoute(pts, mI, mF, it.trip.color);
-      ctx.strokeStyle = it.trip.color; ctx.globalAlpha = isCur ? 0.42 : (inFin ? 0.34 : 0.22); ctx.lineWidth = (isCur ? 15 : 10) * S; ctx.stroke();
-      traceRoute(pts, mI, mF, it.trip.color);
-      ctx.globalAlpha = isCur ? 0.98 : (inFin ? 0.92 : 0.72); ctx.lineWidth = (isCur ? 6.2 : 4.2) * S; ctx.stroke();
-      traceRoute(pts, mI, mF, it.trip.color);
-      ctx.strokeStyle = '#fff'; ctx.globalAlpha = isCur ? 0.85 : 0.38; ctx.lineWidth = (isCur ? 2.2 : 1.3) * S; ctx.stroke();
-      ctx.restore();
+      ctx.beginPath();
+      for (var j = 0; j <= mI; j++) {
+        var sx = halfW + (pts[j].wx - cam.wx) * wp;
+        var sy = halfH + (pts[j].wy - cam.wy) * wp;
+        if (j === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      if (mI < pts.length - 1) {
+        var fr = mF - mI;
+        var hx = halfW + (lerp(pts[mI].wx, pts[mI + 1].wx, fr) - cam.wx) * wp;
+        var hy = halfH + (lerp(pts[mI].wy, pts[mI + 1].wy, fr) - cam.wy) * wp;
+        ctx.lineTo(hx, hy);
+        headDot = { x: hx, y: hy, color: it.trip.color };
+      }
+
+      // 3 strokes on the same path (zero path rebuild!)
+      ctx.strokeStyle = it.trip.color;
+      ctx.globalAlpha = isCur ? 0.36 : (inFin ? 0.28 : 0.18);
+      ctx.lineWidth = (isCur ? 14 : 9.5) * S;
+      ctx.stroke();
+
+      ctx.globalAlpha = isCur ? 0.98 : (inFin ? 0.90 : 0.72);
+      ctx.lineWidth = (isCur ? 6.0 : 4.0) * S;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fff';
+      ctx.globalAlpha = isCur ? 0.85 : 0.36;
+      ctx.lineWidth = (isCur ? 2.1 : 1.2) * S;
+      ctx.stroke();
 
       if (done) {
         var ap = clamp((t - it.drawEnd) / Math.max(0.24, it.holdDur * 0.7), 0, 1), ep = pts[pts.length - 1];
         visited[it.trip.toName] = { name: it.trip.toName, country: it.trip.toCountry, wx: ep.wx, wy: ep.wy, color: it.trip.color, pop: easeOutBack(ap), rip: ap, cur: t <= it.end };
         var pAge = t - it.drawEnd, pLife = Math.max(0.65, it.holdDur * 1.5);
         if (pAge >= 0 && pAge <= pLife) {
-          var pf = pAge / pLife, esp = toScreen(ep.wx, ep.wy, W, H, cam);
-          activePopup = { x: esp.x, y: esp.y - (54 + pf * 30) * S, text: '+' + fmtKm(it.trip.km) + ' km', alpha: pf < 0.2 ? pf / 0.2 : (pf > 0.7 ? 1 - (pf - 0.7) / 0.3 : 1), color: it.trip.color };
+          var pf = pAge / pLife;
+          activePopup = {
+            x: halfW + (ep.wx - cam.wx) * wp,
+            y: halfH + (ep.wy - cam.wy) * wp - (54 + pf * 30) * S,
+            text: '+' + fmtKm(it.trip.km) + ' km',
+            alpha: pf < 0.2 ? pf / 0.2 : (pf > 0.7 ? 1 - (pf - 0.7) / 0.3 : 1),
+            color: it.trip.color
+          };
         }
       }
     }
+    ctx.restore();
 
+    // Fast glowing head dot (no expensive radialGradient allocation)
     if (headDot && !inFin) {
       ctx.save();
-      var g = ctx.createRadialGradient(headDot.x, headDot.y, 1 * S, headDot.x, headDot.y, 20 * S);
-      g.addColorStop(0, '#fff'); g.addColorStop(0.35, headDot.color); g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(headDot.x, headDot.y, 20 * S, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(headDot.x, headDot.y, 5.5 * S, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = headDot.color;
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath(); ctx.arc(headDot.x, headDot.y, 17 * S, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath(); ctx.arc(headDot.x, headDot.y, 9.5 * S, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(headDot.x, headDot.y, 5.2 * S, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
+    // Pins & Labels (no slow shadowBlur, cached measureText!)
     var places = Object.keys(visited).map(function(k){ return visited[k]; });
     places.sort(function(a, b){ return (a.cur ? 1 : 0) - (b.cur ? 1 : 0); });
     var boxes = [];
 
     for (var p = 0; p < places.length; p++) {
-      var pl = places[p], psp = toScreen(pl.wx, pl.wy, W, H, cam);
-      if (psp.x < -80 * S || psp.x > W + 80 * S || psp.y < -80 * S || psp.y > H + 80 * S) continue;
-      if (pl.cur && pl.rip !== undefined && pl.rip < 1) {
-        ctx.save(); ctx.strokeStyle = pl.color; ctx.globalAlpha = (1 - pl.rip) * 0.75; ctx.lineWidth = 3 * S;
-        ctx.beginPath(); ctx.arc(psp.x, psp.y, (8 + pl.rip * 36) * S, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      }
-      ctx.save();
-      var pr = (pl.cur ? 7.5 : 5.5) * S * clamp(pl.pop, 0.2, 1.15);
-      ctx.shadowColor = pl.color; ctx.shadowBlur = 12 * S; ctx.fillStyle = pl.color;
-      ctx.beginPath(); ctx.arc(psp.x, psp.y, pr, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0; ctx.lineWidth = 2.4 * S; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
+      var pl = places[p];
+      var px0 = halfW + (pl.wx - cam.wx) * wp;
+      var py0 = halfH + (pl.wy - cam.wy) * wp;
+      if (px0 < -80 * S || px0 > W + 80 * S || py0 < -80 * S || py0 > H + 80 * S) continue;
 
-      var fs = (pl.cur ? 20 : (inFin ? 15 : 17)) * S;
-      ctx.font = '700 ' + fs + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-      var tw = ctx.measureText(pl.name).width, fw = 20 * S, fh = 14 * S, px = 11 * S, gp = 7 * S;
-      var pw = px * 2 + fw + gp + tw, ph = (pl.cur ? 34 : 28) * S;
+      if (pl.cur && pl.rip !== undefined && pl.rip < 1) {
+        ctx.save();
+        ctx.strokeStyle = pl.color;
+        ctx.globalAlpha = (1 - pl.rip) * 0.7;
+        ctx.lineWidth = 2.8 * S;
+        ctx.beginPath(); ctx.arc(px0, py0, (8 + pl.rip * 34) * S, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      var pr = (pl.cur ? 7.5 : 5.5) * S * clamp(pl.pop, 0.2, 1.15);
+      // Fast halo instead of CPU-heavy shadowBlur
+      ctx.fillStyle = pl.color;
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath(); ctx.arc(px0, py0, pr * 2.0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(px0, py0, pr, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 2.4 * S; ctx.strokeStyle = '#fff'; ctx.stroke();
+
+      var fs = Math.round((pl.cur ? 20 : (inFin ? 15 : 17)) * S);
+      var fontStr = '700 ' + fs + 'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+      var tw = getTextW(ctx, fontStr, pl.name);
+      var fw = 20 * S, fh = 14 * S, padX = 11 * S, gp = 7 * S;
+      var pw = padX * 2 + fw + gp + tw, ph = (pl.cur ? 34 : 28) * S;
+
       var cands = [
-        { x: psp.x - pw / 2, y: psp.y - pr - ph - 8 * S },
-        { x: psp.x - pw / 2, y: psp.y + pr + 8 * S },
-        { x: psp.x + pr + 10 * S, y: psp.y - ph / 2 },
-        { x: psp.x - pr - pw - 10 * S, y: psp.y - ph / 2 }
+        { x: px0 - pw / 2, y: py0 - pr - ph - 8 * S },
+        { x: px0 - pw / 2, y: py0 + pr + 8 * S },
+        { x: px0 + pr + 10 * S, y: py0 - ph / 2 },
+        { x: px0 - pr - pw - 10 * S, y: py0 - ph / 2 }
       ];
       var ch = null;
       for (var c = 0; c < cands.length; c++) {
@@ -996,81 +1087,83 @@ window.onerror = function(msg, src, line) {
         var by = clamp(cands[c].y, 18 * S, H - (inFin ? 280 * S : 24 * S) - ph);
         var ovl = false;
         for (var b = 0; b < boxes.length; b++) {
-          if (bx < boxes[b].x + boxes[b].w + 4 * S && bx + pw + 4 * S > boxes[b].x && by < boxes[b].y + boxes[b].h + 4 * S && by + ph + 4 * S > boxes[b].y) {
+          if (bx < boxes[b].x + boxes[b].w + 4 * S && bx + pw + 4 * S > boxes[b].x &&
+              by < boxes[b].y + boxes[b].h + 4 * S && by + ph + 4 * S > boxes[b].y) {
             ovl = true; break;
           }
         }
         if (!ovl) { ch = { x: bx, y: by, w: pw, h: ph }; break; }
       }
       if (!ch && pl.cur) {
-        ch = { x: clamp(psp.x - pw / 2, 14 * S, W - pw - 14 * S), y: clamp(psp.y - pr - ph - 8 * S, 18 * S, H - ph - 20 * S), w: pw, h: ph };
+        ch = { x: clamp(px0 - pw / 2, 14 * S, W - pw - 14 * S), y: clamp(py0 - pr - ph - 8 * S, 18 * S, H - ph - 20 * S), w: pw, h: ph };
       }
       if (ch) {
         boxes.push(ch);
         ctx.save();
         var sc = clamp(pl.pop, 0.01, 1.08), cx = ch.x + ch.w / 2, cy = ch.y + ch.h / 2;
-        ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+        if (Math.abs(sc - 1) > 0.01) {
+          ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+        }
         rRect(ctx, ch.x, ch.y, ch.w, ch.h, ch.h / 2);
         ctx.fillStyle = pl.cur ? 'rgba(11,15,28,0.92)' : 'rgba(11,15,28,0.78)'; ctx.fill();
         ctx.lineWidth = (pl.cur ? 1.8 : 1.1) * S; ctx.strokeStyle = pl.cur ? pl.color : 'rgba(255,255,255,0.22)'; ctx.stroke();
-        drawFlag(ctx, pl.country, ch.x + px, ch.y + (ch.h - fh) / 2, fw, fh);
+        drawFlag(ctx, pl.country, ch.x + padX, ch.y + (ch.h - fh) / 2, fw, fh);
+        ctx.font = fontStr;
         ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-        ctx.fillText(pl.name, ch.x + px + fw + gp, ch.y + ch.h / 2 + 0.5 * S);
+        ctx.fillText(pl.name, ch.x + padX + fw + gp, ch.y + ch.h / 2 + 0.5 * S);
         ctx.restore();
       }
     }
 
     if (activePopup && activePopup.alpha > 0.02) {
-      ctx.save(); ctx.globalAlpha = activePopup.alpha;
-      ctx.font = '800 ' + (22 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif';
-      var btw = ctx.measureText(activePopup.text).width + 26 * S, bth = 38 * S;
+      ctx.save();
+      ctx.globalAlpha = activePopup.alpha;
+      var popFont = '800 ' + Math.round(22 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif';
+      var btw = getTextW(ctx, popFont, activePopup.text) + 26 * S, bth = 38 * S;
       var pbx = clamp(activePopup.x - btw / 2, 18 * S, W - btw - 18 * S);
       var pby = clamp(activePopup.y - bth / 2, 24 * S, H - bth - 24 * S);
       rRect(ctx, pbx, pby, btw, bth, bth / 2);
-      ctx.fillStyle = 'rgba(8,12,24,0.88)'; ctx.fill(); ctx.lineWidth = 2 * S; ctx.strokeStyle = activePopup.color; ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(8,12,24,0.88)'; ctx.fill();
+      ctx.lineWidth = 2 * S; ctx.strokeStyle = activePopup.color; ctx.stroke();
+      ctx.font = popFont; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(activePopup.text, pbx + btw / 2, pby + bth / 2 + 0.5 * S);
       ctx.restore();
     }
 
     if (t >= schedule.finaleZoomEnd - 0.65) {
       var ec = easeOutCubic(clamp((t - (schedule.finaleZoomEnd - 0.65)) / 0.75, 0, 1));
-      var totKm = 0, uP = {}, uC = {};
-      for (var z = 0; z < activeTrips.length; z++) {
-        totKm += activeTrips[z].km;
-        uP[activeTrips[z].fromName] = 1; uP[activeTrips[z].toName] = 1;
-        uC[activeTrips[z].fromCountry] = 1; uC[activeTrips[z].toCountry] = 1;
-      }
+      var sum = schedule.summary;
       var cW = W * 0.86, cH = 228 * S, cX = (W - cW) / 2, cY = H - cH - 52 * S + (1 - ec) * 55 * S;
-      ctx.save(); ctx.globalAlpha = ec;
+      ctx.save();
+      ctx.globalAlpha = ec;
       rRect(ctx, cX, cY, cW, cH, 28 * S);
-      var bg = ctx.createLinearGradient(cX, cY, cX + cW, cY + cH);
-      bg.addColorStop(0, 'rgba(13,18,34,0.92)'); bg.addColorStop(1, 'rgba(19,24,46,0.90)');
-      ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 1.6 * S; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.stroke();
+      ctx.fillStyle = 'rgba(14,19,36,0.92)'; ctx.fill();
+      ctx.lineWidth = 1.6 * S; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.stroke();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '800 ' + (15 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif'; ctx.fillStyle = '#93c5fd';
+      ctx.font = '800 ' + Math.round(15 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif';
+      ctx.fillStyle = '#93c5fd';
       ctx.fillText((yearFilter === 'ALL' ? 'TRAVEL' : yearFilter) + ' RECAP', W / 2, cY + 34 * S);
       var cu = easeOutCubic(clamp((t - (schedule.finaleZoomEnd - 0.4)) / 1.0, 0, 1));
-      ctx.font = '900 ' + (52 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif'; ctx.fillStyle = '#fff';
-      ctx.fillText(fmtKm(totKm * cu) + ' km', W / 2, cY + 94 * S);
+      ctx.font = '900 ' + Math.round(52 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(fmtKm(sum.km * cu) + ' km', W / 2, cY + 94 * S);
       ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1 * S;
       ctx.beginPath(); ctx.moveTo(cX + 36 * S, cY + 136 * S); ctx.lineTo(cX + cW - 36 * S, cY + 136 * S); ctx.stroke();
-      var cKeys = Object.keys(uC);
       var cols = [
-        [String(Object.keys(uP).length), 'PLACES'],
-        [String(cKeys.length), cKeys.length === 1 ? 'COUNTRY' : 'COUNTRIES'],
+        [String(sum.places), 'PLACES'],
+        [String(sum.countries.length), sum.countries.length === 1 ? 'COUNTRY' : 'COUNTRIES'],
         [String(activeTrips.length), 'TRIPS']
       ];
       var colW = (cW - 40 * S) / 3;
       for (var ci = 0; ci < 3; ci++) {
         var ccx = cX + 20 * S + colW * (ci + 0.5);
-        ctx.font = '800 ' + (26 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif'; ctx.fillStyle = '#fff';
-        ctx.fillText(cols[ci][0], ccx, cY + 166 * S);
-        ctx.font = '700 ' + (12 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif'; ctx.fillStyle = '#9aa4bf';
-        ctx.fillText(cols[ci][1], ccx, cY + 194 * S);
+        ctx.font = '800 ' + Math.round(26 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif';
+        ctx.fillStyle = '#fff'; ctx.fillText(cols[ci][0], ccx, cY + 166 * S);
+        ctx.font = '700 ' + Math.round(12 * S) + 'px -apple-system,BlinkMacSystemFont,sans-serif';
+        ctx.fillStyle = '#9aa4bf'; ctx.fillText(cols[ci][1], ccx, cY + 194 * S);
       }
-      for (var fi = 0; fi < cKeys.length; fi++) {
-        drawFlag(ctx, cKeys[fi], cX + cW - 28 * S - (cKeys.length - fi) * (29 * S) + 7 * S, cY + 26 * S, 22 * S, 15 * S);
+      for (var fi = 0; fi < sum.countries.length; fi++) {
+        drawFlag(ctx, sum.countries[fi], cX + cW - 28 * S - (sum.countries.length - fi) * (29 * S) + 7 * S, cY + 26 * S, 22 * S, 15 * S);
       }
       ctx.restore();
     }
@@ -1079,8 +1172,8 @@ window.onerror = function(msg, src, line) {
   function prewarmTiles() {
     if (!activeTrips.length) return Promise.resolve();
     var promises = [], seen = {};
-    for (var i = 0; i <= 32; i++) {
-      var c = getTargetCam((i / 32) * schedule.totalDuration);
+    for (var i = 0; i <= 26; i++) {
+      var c = getTargetCam((i / 26) * schedule.totalDuration);
       var zInt = clamp(Math.floor(c.zoom), 4, 12);
       var n = 1 << zInt, cx = Math.floor(c.wx * n), cy = Math.floor(c.wy * n);
       for (var dy = -1; dy <= 1; dy++) {
@@ -1099,23 +1192,28 @@ window.onerror = function(msg, src, line) {
       Promise.all(promises.map(function(p){
         return p.then(function(){
           done++;
-          setStatus('Loading satellite tiles... ' + Math.round((done / total) * 100) + '%');
+          if (done % 4 === 0 || done === total) {
+            setStatus('Loading satellite tiles... ' + Math.round((done / total) * 100) + '%');
+          }
         });
       })),
-      new Promise(function(res){ setTimeout(res, 6500); })
+      new Promise(function(res){ setTimeout(res, 6000); })
     ]);
   }
 
-  // Recording & Playback
-  var mediaRecorder = null, chunks = [], vidUrl = null, vidBlob = null, vidExt = 'webm', recStart = 0;
+  // Recording & Playback (Hardware-accelerated codec priority to prevent Chrome lag!)
+  var mediaRecorder = null, chunks = [], vidUrl = null, vidBlob = null, vidExt = 'mp4', recStart = 0;
 
   function pickMime() {
+    // Hardware-friendly codecs FIRST (H.264 / VP8), software-heavy VP9 LAST!
     var list = [
-      { mime: 'video/webm;codecs=vp9', ext: 'webm' },
-      { mime: 'video/webm;codecs=vp8', ext: 'webm' },
       { mime: 'video/mp4;codecs=avc1.64002A', ext: 'mp4' },
+      { mime: 'video/mp4;codecs=avc1.4D4028', ext: 'mp4' },
+      { mime: 'video/webm;codecs=h264', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp8', ext: 'webm' },
       { mime: 'video/mp4', ext: 'mp4' },
-      { mime: 'video/webm', ext: 'webm' }
+      { mime: 'video/webm', ext: 'webm' },
+      { mime: 'video/webm;codecs=vp9', ext: 'webm' }
     ];
     if (window.MediaRecorder) {
       for (var i = 0; i < list.length; i++) {
@@ -1134,6 +1232,7 @@ window.onerror = function(msg, src, line) {
     if (!lastTs) lastTs = now;
     var rawDt = clamp((now - lastTs) / 1000, 0.001, 0.08);
     lastTs = now;
+
     if (isPlaying) {
       animTime += rawDt;
       if (animTime >= schedule.totalDuration) {
@@ -1145,15 +1244,25 @@ window.onerror = function(msg, src, line) {
         if (isRecording && mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
       } else {
         renderFrame(animTime, rawDt, false);
-        updateProg();
-        if (isRecording) {
-          document.getElementById('recHudLeft').innerHTML = '<span class="rec-dot"></span>REC 60 FPS &bull; ' + speedMult + 'x';
-          document.getElementById('recHudRight').textContent = mmss((performance.now() - recStart) / 1000);
+        // Throttle DOM updates to ~7x/sec (ZERO DOM thrashing during 60fps recording!)
+        if (now - lastDomUpdate > 140) {
+          lastDomUpdate = now;
+          updateProg();
+          if (isRecording) {
+            var sStr = mmss((now - recStart) / 1000);
+            if (sStr !== lastSecStr) {
+              lastSecStr = sStr;
+              document.getElementById('recHudRight').textContent = sStr;
+            }
+          }
         }
       }
-    } else {
+    } else if (needsRedraw) {
+      // Idle: ONLY draw when needed (0% CPU when paused!)
+      needsRedraw = false;
       renderFrame(animTime, rawDt, false);
     }
+
     requestAnimationFrame(loop);
   }
 
@@ -1181,9 +1290,13 @@ window.onerror = function(msg, src, line) {
       animTime = 0; renderFrame(0, 0.016, true);
       var ch = pickMime(); vidExt = ch.ext; chunks = [];
       try {
-        var stream = canvas.captureStream(60);
-        var opts = { videoBitsPerSecond: exportRes === 1080 ? 18000000 : 12000000 };
+        var stream = canvas.captureStream(targetFps);
+        var bps = exportRes === 1080
+          ? (targetFps === 60 ? 11000000 : 7500000)
+          : (targetFps === 60 ? 7500000 : 5000000);
+        var opts = { videoBitsPerSecond: bps };
         if (ch.mime) opts.mimeType = ch.mime;
+
         mediaRecorder = new MediaRecorder(stream, opts);
         mediaRecorder.ondataavailable = function(e){ if (e.data && e.data.size > 0) chunks.push(e.data); };
         mediaRecorder.onstop = function(){
@@ -1199,15 +1312,19 @@ window.onerror = function(msg, src, line) {
           var p = v.play();
           if (p && p.catch) p.catch(function(){});
           document.getElementById('videoMeta').innerHTML =
-            '<span><b>' + exportRes + 'p</b> &bull; 60 FPS &bull; <b>' + speedMult + 'x</b></span><span>&bull;</span><span><b>' +
+            '<span><b>' + exportRes + 'p</b> &bull; <b>' + targetFps + ' FPS</b> &bull; <b>' + speedMult + 'x</b></span><span>&bull;</span><span><b>' +
             (vidBlob.size / 1048576).toFixed(2) + ' MB</b></span><span>&bull;</span><span><b>.' + vidExt.toUpperCase() + '</b></span>';
           document.getElementById('videoModal').classList.add('show');
-          setStatus('60 FPS video ready!');
+          setStatus(targetFps + ' FPS video ready!');
         };
-        isRecording = true; recStart = performance.now();
+
+        isRecording = true; recStart = performance.now(); lastSecStr = '';
+        document.getElementById('recInfoTxt').textContent = 'REC ' + targetFps + ' FPS • ' + speedMult + 'x';
+        document.getElementById('recHudRight').textContent = '00:00';
         document.getElementById('recHud').classList.add('show');
-        setStatus('Recording ' + exportRes + 'p @ 60 FPS (' + speedMult + 'x)...');
-        mediaRecorder.start(100);
+        setStatus('Recording ' + exportRes + 'p @ ' + targetFps + ' FPS (' + speedMult + 'x)...');
+        // 1000ms timeslice reduces GC spikes vs 100ms
+        mediaRecorder.start(1000);
         startPlay(true);
       } catch (err) {
         isRecording = false; document.getElementById('recHud').classList.remove('show'); updateBtns();
@@ -1238,14 +1355,16 @@ window.onerror = function(msg, src, line) {
     document.getElementById('recordBtn').disabled = !has || lock;
     document.getElementById('recordBtn').textContent = isBusy
       ? 'Preparing Tiles...'
-      : (isRecording ? 'Recording 60 FPS (' + speedMult + 'x)...' : 'Record 60 FPS Video (' + speedMult + 'x)');
+      : (isRecording ? 'Recording ' + targetFps + ' FPS (' + speedMult + 'x)...' : 'Record ' + targetFps + ' FPS Video (' + speedMult + 'x)');
     document.getElementById('manageTripsBtn').disabled = allTrips.length === 0 || lock;
     document.getElementById('speedEstLabel').textContent = has ? '~' + Math.round(schedule.totalDuration) + 's video' : '~0s';
+    document.getElementById('fpsBadge').textContent = targetFps + ' FPS';
   }
   function applyRes(r) {
     exportRes = Number(r);
     canvas.width = exportRes === 1080 ? 1080 : 720;
     canvas.height = exportRes === 1080 ? 1920 : 1280;
+    textWidthCache = {};
     schedule = buildSchedule(activeTrips, canvas.width, canvas.height);
     renderFrame(animTime, 0.016, true);
   }
@@ -1262,21 +1381,15 @@ window.onerror = function(msg, src, line) {
       return true;
     });
     schedule = buildSchedule(activeTrips, canvas.width, canvas.height);
-    var tot = 0, ps = {};
-    for (var i = 0; i < activeTrips.length; i++) {
-      tot += activeTrips[i].km;
-      ps[activeTrips[i].fromName] = 1;
-      ps[activeTrips[i].toName] = 1;
-    }
     document.getElementById('statTrips').textContent = activeTrips.length;
-    document.getElementById('statKm').textContent = fmtKm(tot) + ' km';
-    document.getElementById('statPlaces').textContent = Object.keys(ps).length;
+    document.getElementById('statKm').textContent = fmtKm(schedule.summary.km) + ' km';
+    document.getElementById('statPlaces').textContent = schedule.summary.places;
     document.getElementById('manageTripsBtn').textContent = 'Manage Trips (' + allTrips.length + ')';
     document.getElementById('emptyOverlay').classList.toggle('hidden', allTrips.length > 0);
     if (reset) { isPlaying = false; animTime = 0; renderFrame(0, 0.016, true); updateProg(); }
     setStatus(!allTrips.length
       ? 'Waiting for Timeline.json...'
-      : (!activeTrips.length ? 'No matching trips - filter adjust karein' : 'Ready • ' + activeTrips.length + ' trips (' + fmtKm(tot) + ' km)'));
+      : (!activeTrips.length ? 'No matching trips - filter adjust karein' : 'Ready • ' + activeTrips.length + ' trips (' + fmtKm(schedule.summary.km) + ' km)'));
     updateBtns();
   }
 
@@ -1295,7 +1408,7 @@ window.onerror = function(msg, src, line) {
         if (!has26) { yearFilter = 'ALL'; syncChips('#yearChips', 'data-year', 'ALL'); }
         applyFilters(true);
         showToast(parsed.length + ' trips load ho gaye!');
-        prewarmTiles().then(function(){ setStatus('Ready • ' + activeTrips.length + ' trips'); });
+        prewarmTiles().then(function(){ needsRedraw = true; setStatus('Ready • ' + activeTrips.length + ' trips'); });
       } catch (e) {
         showToast('Invalid JSON file.');
         setStatus('JSON parse error');
@@ -1355,7 +1468,8 @@ window.onerror = function(msg, src, line) {
       syncChips('#speedChips', 'data-speed', speedMult);
       schedule = buildSchedule(activeTrips, canvas.width, canvas.height);
       animTime = ratio * schedule.totalDuration;
-      updateProg(); updateBtns();
+      if (isRecording) document.getElementById('recInfoTxt').textContent = 'REC ' + targetFps + ' FPS • ' + speedMult + 'x';
+      updateProg(); updateBtns(); needsRedraw = true;
       showToast('Speed: ' + speedMult + 'x');
     });
   });
@@ -1369,11 +1483,20 @@ window.onerror = function(msg, src, line) {
     });
   });
 
+  forEachEl('#fpsChips .chip', function(b){
+    b.addEventListener('click', function(){
+      if (isRecording || isBusy) return;
+      targetFps = Number(b.getAttribute('data-fps'));
+      syncChips('#fpsChips', 'data-fps', targetFps);
+      updateBtns();
+    });
+  });
+
   forEachEl('#styleChips .chip', function(b){
     b.addEventListener('click', function(){
       mapStyle = b.getAttribute('data-style');
       syncChips('#styleChips', 'data-style', mapStyle);
-      renderFrame(animTime, 0.016, false);
+      needsRedraw = true;
     });
   });
 
@@ -1386,13 +1509,13 @@ window.onerror = function(msg, src, line) {
   document.getElementById('downloadVideoBtn').addEventListener('click', function(){
     if (!vidUrl) return;
     var a = document.createElement('a'); a.href = vidUrl;
-    a.download = 'Map-Recap-' + (yearFilter === 'ALL' ? 'All' : yearFilter) + '-' + exportRes + 'p-60fps-' + speedMult + 'x.' + vidExt;
+    a.download = 'Map-Recap-' + (yearFilter === 'ALL' ? 'All' : yearFilter) + '-' + exportRes + 'p-' + targetFps + 'fps-' + speedMult + 'x.' + vidExt;
     document.body.appendChild(a); a.click(); a.remove();
   });
 
   document.getElementById('shareVideoBtn').addEventListener('click', function(){
     if (!vidBlob || !navigator.share) { showToast('Download button use karein.'); return; }
-    var f = new File([vidBlob], 'Map-Recap-60fps.' + vidExt, { type: vidBlob.type });
+    var f = new File([vidBlob], 'Map-Recap-' + targetFps + 'fps.' + vidExt, { type: vidBlob.type });
     if (navigator.canShare && navigator.canShare({ files: [f] })) {
       navigator.share({ files: [f], title: '2026 Map Recap' }).catch(function(){});
     } else {
@@ -1437,6 +1560,7 @@ window.onerror = function(msg, src, line) {
   });
 
   renderFrame(0, 0.016, true);
+  needsRedraw = false;
   requestAnimationFrame(loop);
 })();
 </script>
